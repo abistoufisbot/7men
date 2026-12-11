@@ -17,8 +17,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
+<meta name="robots" content="noindex, nofollow">
+<script>try{if(localStorage.getItem('sm-pin')!=='1340903671')document.documentElement.classList.add('lk')}catch(e){document.documentElement.classList.add('lk')}</script>
+<style>#pin{display:none}html.lk,html.lk body{overflow:hidden!important}html.lk body>*:not(#pin){display:none!important}html.lk #pin{display:grid;place-items:center;position:fixed;inset:0;z-index:99999;background:#fff;color:#141414;font:17px/1.5 Archivo,system-ui,sans-serif;padding:24px}#pin form{display:grid;gap:14px;width:min(100%,340px);text-align:center}#pin b{font-size:28px;letter-spacing:-.02em;font-weight:600}#pin input{font:inherit;font-size:22px;text-align:center;letter-spacing:.3em;padding:12px;border:1px solid #d8d3cc;border-radius:14px}#pin button{font:inherit;font-weight:600;padding:13px;border:0;border-radius:999px;background:#141414;color:#fff;cursor:pointer}#pin small{color:#c62828;min-height:1.5em}</style>
 </head>
 <body class="no-js">
+<div id="pin"><form id="pinf"><b>SEVENMEN</b><span>This site is not public yet.<br>Enter the PIN to see it.</span><input id="pini" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN"><button type="submit">Open</button><small id="pine" role="alert"></small></form></div>
+<script>document.getElementById('pinf').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('pini').value.trim(),h=0x811c9dc5;for(var b of new TextEncoder().encode(v)){h=Math.imul(h^b,0x01000193)>>>0}if(h===1340903671){try{localStorage.setItem('sm-pin',String(h))}catch(_){}location.reload()}else{document.getElementById('pine').textContent='Wrong PIN'}})</script>
 <header id="hd"><div class="bar"><i class="sp" id="sp" aria-hidden="true"></i><a class="logo" href="/">SEVENMEN</a></div></header>
 <main>
 <section id="top" class="gut phd nf" data-bg="var(--bg)">
