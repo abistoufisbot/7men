@@ -290,7 +290,7 @@ else{
     .to('#ld p span',{yPercent:-110,duration:.5,stagger:.03,ease:'power3.inOut'})
     .to(ld,{yPercent:-100,duration:.8,ease:'power4.inOut',onComplete:()=>ld.remove()},'-=.2')
     .from('#wm span',{yPercent:100,opacity:0,duration:1,stagger:.05,ease:'power4.out'},'-=.45')
-    .from('.hrow>*',{y:24,opacity:0,duration:.8,stagger:.08,ease:'power3.out'},'-=.7')
+    .fromTo('.hrow>*',{y:24,opacity:0},{y:0,opacity:1,duration:.8,stagger:.08,ease:'power3.out',clearProps:'transform,opacity'},'-=.7')
     .from('#hl img',{scale:1.2,duration:1.8,ease:'power3.out'},'-=.9')
     .from('.gc',{y:40,opacity:0,duration:1,stagger:.12,ease:'power3.out'},'-=1.2');
 

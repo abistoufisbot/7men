@@ -534,4 +534,5 @@ main,.fin{transition:opacity .25s}
 .cards3 p{color:var(--mute);flex:1}
 .cards3 .btn{align-self:start}
 .nf{min-height:60vh}
+@media (max-width:640px){.hrow{padding-bottom:36px}}
 @media (max-width:900px){.cards3{grid-template-columns:minmax(0,1fr)}.phd .pi{grid-template-columns:minmax(0,1fr)}.phd .pim{aspect-ratio:4/3}}
