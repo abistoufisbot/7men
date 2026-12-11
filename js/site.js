@@ -71,14 +71,15 @@ const LNAME={en:'English',fr:'Français',es:'Español'};
 
 
 /* ---------- audio ---------- */
-const aud=$('#aud'),pl=$('#play');
+const aud=(()=>{try{if(parent!==window&&parent.SM_SHELL)return parent.document.getElementById('aud')}catch(_){}return $('#aud')})(),pl=$('#play');
 const wp=$('#wp');
 const setPlay=()=>{const on=!aud.paused,t=T(on?'Pause the session':'Play the session');pl.classList.toggle('on',on);pl.setAttribute('aria-pressed',String(on));if(wp){wp.classList.toggle('on',on);wp.setAttribute('aria-label',t);$('#wpl').textContent=t}$('#plb').textContent=t};
 const toggle=()=>{if(aud.paused){const p=aud.play();if(p&&p.catch)p.catch(()=>{$('#plb').textContent=T('Audio unavailable');if(wp)$('#wpl').textContent=T('Audio unavailable')})}else aud.pause()};
 pl.addEventListener('click',toggle);if(wp)wp.addEventListener('click',toggle);
 /* the floating player appears once the hero's own player has scrolled away */
 addEventListener('scroll',()=>{const h=$('#hframe');if(!h){pl.classList.remove('away');return}const r=h.getBoundingClientRect();pl.classList.toggle('away',r.bottom>innerHeight*.35)},{passive:true});
-aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);
+aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);if(!aud.paused)setPlay();
+if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('play',setPlay);aud.removeEventListener('pause',setPlay)});
 
 /* ---------- colour picker: accent and background, remembered on this device ---------- */
 {
@@ -485,4 +486,30 @@ else{
   /* the giant footer wordmark slides in */
   gsap.from('#big',{yPercent:40,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
 }
+}
+
+/* ---------- music between pages ---------- */
+{
+  let inFrame=false;try{inFrame=parent!==window&&!!parent.SM_SHELL}catch(_){}
+  if(inFrame){
+    /* inside the frame: outside links leave the frame; keep the address bar and title in step */
+    document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)a.target='_top'});
+    try{parent.SM_SHELL.sync(location.href,document.title)}catch(_){}
+  }else{
+    const html=document.documentElement;let fr=null;
+    window.SM_SHELL={sync(href,title){try{history.replaceState({sm:1},'',href)}catch(_){}document.title=title}};
+    const open=href=>{
+      if(!fr){if(!document.querySelector('base')){const bs=document.createElement('base');bs.href=location.href;document.head.prepend(bs)}
+        fr=document.createElement('iframe');fr.id='smf';fr.title=document.title;document.body.appendChild(fr);
+        fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis)lenis.stop()}});
+        try{history.pushState({sm:1},'',href)}catch(_){}}
+      fr.src=href};
+    document.addEventListener('click',e=>{
+      if(aud.paused||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const a=e.target.closest('a[href]');if(!a||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;
+      const u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return;
+      if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;
+      e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}open(u.href)});
+    addEventListener('popstate',e=>{if(fr&&!(e.state&&e.state.sm))location.reload()});
+  }
 }
