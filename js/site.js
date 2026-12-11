@@ -280,15 +280,56 @@ pill();if(document.fonts)document.fonts.ready.then(pill);
 setPlay();
 
 /* ---------- motion ---------- */
+/* ---------- home intro: kinetic type, once per visit, skippable ---------- */
+const smIntro=(ld,tl)=>{
+  const q=s=>ld.querySelector(s),qa=s=>[...ld.querySelectorAll(s)];
+  let seen=false;try{seen=sessionStorage.getItem('sm-intro')==='1'}catch(_){}
+  const done=()=>{try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}ld.remove()};
+  const it=gsap.timeline({onComplete:done});
+  if(seen||!ld.classList.contains('intro')){it.to(ld,{autoAlpha:0,duration:.35,ease:'power2.out'});return it}
+  const ty=q('.ity');ty.innerHTML=ty.dataset.t.split(' ').map(w=>`<b class="iw">${[...w].map(ch=>`<span>${esc(ch)}</span>`).join('')}</b>`).join(' ');
+  it.set(q('.is1'),{visibility:'visible'})
+    .to(qa('.ity span'),{visibility:'visible',duration:0,stagger:.028},'+=.05')
+    .fromTo(q('.ibr'),{visibility:'visible',yPercent:60,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:'power3.out'},'+=.02')
+    .from(q('.is1 .isq'),{scale:0,duration:.35,ease:'back.out(3)'},'-=.2')
+    .to(q('.is1'),{yPercent:-12,autoAlpha:0,duration:.28,ease:'power2.in'},'+=.25')
+    .set(q('.is2'),{visibility:'visible'})
+    .from(q('.is2 small'),{opacity:0,y:10,duration:.25});
+  const lis=qa('.is2 li');
+  lis.forEach((li,i)=>{
+    it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})});
+    it.fromTo(li,{opacity:0,y:26},{opacity:1,y:0,duration:.26,ease:'power3.out'});
+    it.to({},{duration:i===lis.length-1?.3:.1});
+  });
+  it.to(q('.is2'),{autoAlpha:0,duration:.25});
+  const g=q('.igrid'),cols=innerWidth<640?8:14,rows=Math.ceil((innerHeight/innerWidth)*cols)+1;g.style.setProperty('--cols',cols);
+  g.innerHTML=Array.from({length:cols*rows},(_,i)=>`<i${i%17===5?' class="b"':''}></i>`).join('');
+  it.set(q('.is3'),{visibility:'visible'})
+    .from(q('.icount'),{scale:.6,opacity:0,duration:.35,ease:'back.out(2)'})
+    .to(qa('.igrid i'),{opacity:1,duration:.2,stagger:{amount:.4,from:'center',grid:[rows,cols]}},'-=.15')
+    .set(q('.is4'),{visibility:'visible'},'+=.12')
+    .set(q('.is3'),{autoAlpha:0})
+    .to(qa('.icol img'),{opacity:1,duration:.25,stagger:.04})
+    .fromTo(q('.icol'),{scale:1.6},{scale:1.1,duration:1.1,ease:'power3.out'},'<')
+    .from(q('.ivilla'),{y:30,opacity:0,duration:.45,ease:'power3.out'},'-=1.05')
+    .to({},{duration:.2})
+    .set(q('.is5'),{visibility:'visible'})
+    .set(q('.is4'),{autoAlpha:0});
+  const wm=q('.iwm');wm.innerHTML=[...'SEVENMEN'].map(ch=>`<span>${ch}</span>`).join('')+'<i class="isq"></i>';
+  it.from(qa('.iwm span'),{yPercent:100,opacity:0,duration:.45,stagger:.03,ease:'power4.out'})
+    .from(q('.is5 .isq'),{scale:0,duration:.3,ease:'back.out(3)'},'-=.15')
+    .to(ld,{yPercent:-100,duration:.75,ease:'power4.inOut'},'+=.2');
+  const skip=q('.iskip');
+  const go=()=>{const end=it.duration()-.8;if(tl.time()<end)tl.seek(end)};
+  skip.addEventListener('click',go);ld.addEventListener('click',go);
+  addEventListener('keydown',function k(e){if(e.key==='Escape'){go();removeEventListener('keydown',k)}});
+  return it};
 const ld=$('#ld');
 if(!HAS||RM){if(ld)ld.remove()}
 else{
   gsap.registerPlugin(ScrollTrigger);
   const tl=gsap.timeline();
-  if(ld)tl.from('#ld p span',{yPercent:110,duration:.7,stagger:.04,ease:'power3.out'})
-    .to('#ld i',{scaleX:1,duration:.7,ease:'power2.inOut'},'<.1')
-    .to('#ld p span',{yPercent:-110,duration:.5,stagger:.03,ease:'power3.inOut'})
-    .to(ld,{yPercent:-100,duration:.8,ease:'power4.inOut',onComplete:()=>ld.remove()},'-=.2')
+  if(ld)tl.add(smIntro(ld,tl))
     .from('#wm span',{yPercent:100,opacity:0,duration:1,stagger:.05,ease:'power4.out'},'-=.45')
     .fromTo('.hrow>*',{y:24,opacity:0},{y:0,opacity:1,duration:.8,stagger:.08,ease:'power3.out',clearProps:'transform,opacity'},'-=.7')
     .from('#hl img',{scale:1.2,duration:1.8,ease:'power3.out'},'-=.9')
