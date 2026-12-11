@@ -425,8 +425,8 @@ const smIntro=(ld,tl)=>{
     gsap.timeline({onComplete:()=>{ld.classList.remove('ask');playing=true;tl.play()}})
       .to(sq,{scaleX:1.4,scaleY:.6,duration:.1,ease:'power2.out'})
       .to(sq,{y:-innerHeight*.6,rotation:360,scaleX:.8,scaleY:1.25,duration:.45,ease:'power3.in'})
-      .to(qa('.ibody>*,.ihd'),{yPercent:-12,autoAlpha:0,duration:.3,stagger:.04,ease:'power2.in'},.12)};
-  q('.ion').addEventListener('click',e=>start(e,true));q('.ioff').addEventListener('click',e=>start(e,false));
+      .to(q('.iet'),{yPercent:-12,autoAlpha:0,duration:.3,ease:'power2.in'},.15)};
+  q('.ion').addEventListener('click',e=>start(e,true));
   requestAnimationFrame(()=>q('.ion').focus({preventScroll:true,focusVisible:false}));
   return it};
 const ld=$('#ld');
