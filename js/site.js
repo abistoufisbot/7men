@@ -286,41 +286,61 @@ const smIntro=(ld,tl)=>{
   let seen=false;try{seen=sessionStorage.getItem('sm-intro')==='1'}catch(_){}
   const done=()=>{try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}ld.remove()};
   const it=gsap.timeline({onComplete:done});
+  const dot=q('.idot'),R=el=>{const a=el.getBoundingClientRect(),b=ld.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
+  const on=el=>({x:()=>R(el).x,y:()=>R(el).y,width:()=>R(el).w,height:()=>R(el).h});
+  const squash=()=>it.to(dot,{scaleY:.5,scaleX:1.5,duration:.07,ease:'power2.out',transformOrigin:'50% 100%'})
+    .to(dot,{scaleX:1,scaleY:1,duration:.45,ease:'elastic.out(1.2,.35)'});
+  const hop=(el,d,h)=>{
+    it.to(dot,{x:()=>R(el).x,width:()=>R(el).w,height:()=>R(el).h,rotation:'+=360',duration:d,ease:'none',transformOrigin:'50% 50%'},'<')
+      .to(dot,{y:()=>Math.min(gsap.getProperty(dot,'y'),R(el).y)-h,duration:d*.45,ease:'power2.out'},'<')
+      .to(dot,{y:()=>R(el).y,duration:d*.55,ease:'power2.in'});
+    squash()};
   if(seen||!ld.classList.contains('intro')){it.to(ld,{autoAlpha:0,duration:.35,ease:'power2.out'});return it}
   const ty=q('.ity');ty.innerHTML=ty.dataset.t.split(' ').map(w=>`<b class="iw">${[...w].map(ch=>`<span>${esc(ch)}</span>`).join('')}</b>`).join(' ');
   it.set(q('.is1'),{visibility:'visible'})
     .to(qa('.ity span'),{visibility:'visible',duration:0,stagger:.028},'+=.05')
     .fromTo(q('.ibr'),{visibility:'visible',yPercent:60,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:'power3.out'},'+=.02')
-    .from(q('.is1 .isq'),{scale:0,duration:.35,ease:'back.out(3)'},'-=.2')
-    .to(q('.is1'),{yPercent:-12,autoAlpha:0,duration:.28,ease:'power2.in'},'+=.25')
+    .set(dot,{...on(q('.is1 .isq')),opacity:1,scale:0,transformOrigin:'50% 50%'})
+    .to(dot,{scale:1,duration:.35,ease:'back.out(3)'})
+    .to(dot,{rotation:'+=360',duration:.4,ease:'power2.inOut'},'-=.1')
+    .to(q('.is1'),{yPercent:-12,autoAlpha:0,duration:.28,ease:'power2.in'},'-=.12')
     .set(q('.is2'),{visibility:'visible'})
     .from(q('.is2 small'),{opacity:0,y:10,duration:.25});
   const lis=qa('.is2 li');
   lis.forEach((li,i)=>{
-    it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})});
-    it.fromTo(li,{opacity:0,y:26},{opacity:1,y:0,duration:.26,ease:'power3.out'});
-    it.to({},{duration:i===lis.length-1?.3:.1});
+    it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})},i?'-=.44':'+=0');
+    it.fromTo(li,{opacity:0,y:26},{opacity:1,y:0,duration:.24,ease:'power3.out'},'<');
+    hop(li.querySelector('.ph'),.3,innerWidth<640?60:110);
+    it.to({},{duration:i===lis.length-1?.15:0});
   });
-  it.to(q('.is2'),{autoAlpha:0,duration:.25});
+  const cx=()=>ld.clientWidth/2,cy=()=>ld.clientHeight/2,big=()=>Math.min(ld.clientWidth,ld.clientHeight)*.12;
+  it.to(q('.is2'),{autoAlpha:0,duration:.25})
+    .to(dot,{x:()=>cx()-big()/2,y:()=>cy()-big()/2,width:big,height:big,rotation:'+=225',transformOrigin:'50% 50%',duration:.4,ease:'power3.inOut'},'<')
+    .to(dot,{scale:1.3,duration:.09,ease:'power1.inOut',yoyo:true,repeat:1})
+    .to(dot,{scale:0,duration:.16,ease:'power3.in'});
   const g=q('.igrid'),cols=innerWidth<640?8:14,rows=Math.ceil((innerHeight/innerWidth)*cols)+1;g.style.setProperty('--cols',cols);
   g.innerHTML=Array.from({length:cols*rows},(_,i)=>`<i${i%17===5?' class="b"':''}></i>`).join('');
   it.set(q('.is3'),{visibility:'visible'})
-    .from(q('.icount'),{scale:.6,opacity:0,duration:.35,ease:'back.out(2)'})
-    .to(qa('.igrid i'),{opacity:1,duration:.2,stagger:{amount:.4,from:'center',grid:[rows,cols]}},'-=.15')
-    .set(q('.is4'),{visibility:'visible'},'+=.12')
+    .fromTo(qa('.igrid i'),{opacity:0,scale:0},{opacity:1,scale:1,duration:.3,ease:'back.out(3)',stagger:{amount:.35,from:'center',grid:[rows,cols]}},'<.05')
+    .from(q('.icount'),{scale:.6,opacity:0,duration:.35,ease:'back.out(2)'},'<.1');
+  const D=()=>Math.hypot(ld.clientWidth,ld.clientHeight)*1.05;
+  it.set(dot,{x:()=>cx()-D()/2,y:()=>cy()-D()/2,width:D,height:D,rotation:45,scale:0,transformOrigin:'50% 50%'},'+=.15')
+    .to(dot,{scale:1,rotation:135,duration:.42,ease:'power3.in'})
+    .set(q('.is4'),{visibility:'visible'})
     .set(q('.is3'),{autoAlpha:0})
-    .to(qa('.icol img'),{opacity:1,duration:.25,stagger:.04})
+    .to(dot,{scale:0,rotation:225,duration:.45,ease:'power3.out'})
+    .to(qa('.icol img'),{opacity:1,duration:.25,stagger:.04},'<')
     .fromTo(q('.icol'),{scale:1.6},{scale:1.1,duration:1.1,ease:'power3.out'},'<')
     .from(q('.ivilla'),{y:30,opacity:0,duration:.45,ease:'power3.out'},'-=1.05')
-    .to({},{duration:.2})
-    .set(q('.is5'),{visibility:'visible'})
+    .set(q('.is5'),{visibility:'visible'},'-=.3')
     .set(q('.is4'),{autoAlpha:0});
-  const wm=q('.iwm');wm.innerHTML=[...'SEVENMEN'].map(ch=>`<span>${ch}</span>`).join('')+'<i class="isq"></i>';
+  const wm=q('.iwm');wm.innerHTML=[...'SEVENMEN'].map(ch=>`<span>${ch}</span>`).join('')+'<i class="isq ph"></i>';
   it.from(qa('.iwm span'),{yPercent:100,opacity:0,duration:.45,stagger:.03,ease:'power4.out'})
-    .from(q('.is5 .isq'),{scale:0,duration:.3,ease:'back.out(3)'},'-=.15')
+    .set(dot,{x:()=>R(q('.is5 .isq')).x,y:()=>-R(q('.is5 .isq')).h*3,width:()=>R(q('.is5 .isq')).w,height:()=>R(q('.is5 .isq')).h,rotation:0,scale:1,transformOrigin:'50% 100%'},'-=.45')
+    .to(dot,{y:()=>R(q('.is5 .isq')).y,duration:.7,ease:'bounce.out'},'<')
     .to(ld,{yPercent:-100,duration:.75,ease:'power4.inOut'},'+=.2');
   const skip=q('.iskip');
-  const go=()=>{const end=it.duration()-.8;if(tl.time()<end)tl.seek(end)};
+  const go=()=>{const end=it.duration()-.8;if(tl.time()<end){tl.seek(end);const p=R(q('.is5 .isq'));gsap.set(dot,{x:p.x,y:p.y,width:p.w,height:p.h,scale:1,rotation:0,opacity:1})}};
   skip.addEventListener('click',go);ld.addEventListener('click',go);
   addEventListener('keydown',function k(e){if(e.key==='Escape'){go();removeEventListener('keydown',k)}});
   return it};
