@@ -288,12 +288,15 @@ const smIntro=(ld,tl)=>{
   const it=gsap.timeline({onComplete:done});
   const dot=q('.idot'),R=el=>{const a=el.getBoundingClientRect(),b=ld.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
   const on=el=>({x:()=>R(el).x,y:()=>R(el).y,width:()=>R(el).w,height:()=>R(el).h});
-  const squash=()=>it.to(dot,{scaleY:.5,scaleX:1.5,duration:.07,ease:'power2.out',transformOrigin:'50% 100%'})
-    .to(dot,{scaleX:1,scaleY:1,duration:.45,ease:'elastic.out(1.2,.35)'});
+  const squash=()=>it.to(dot,{scaleY:.68,scaleX:1.3,duration:.1,ease:'sine.out',transformOrigin:'50% 100%'})
+    .to(dot,{scaleX:1,scaleY:1,duration:.6,ease:'elastic.out(1,.45)'});
+  /* one smooth arc: a curve from where the square is to the target, eased in and out, re-measured every frame */
   const hop=(el,d,h)=>{
-    it.to(dot,{x:()=>R(el).x,width:()=>R(el).w,height:()=>R(el).h,rotation:'+=360',duration:d,ease:'none',transformOrigin:'50% 50%'},'<')
-      .to(dot,{y:()=>Math.min(gsap.getProperty(dot,'y'),R(el).y)-h,duration:d*.45,ease:'power2.out'},'<')
-      .to(dot,{y:()=>R(el).y,duration:d*.55,ease:'power2.in'});
+    const P={p:0};let a=null;
+    it.fromTo(P,{p:0},{p:1,duration:d,ease:'sine.inOut',immediateRender:false,
+      onStart(){a={x:gsap.getProperty(dot,'x'),y:gsap.getProperty(dot,'y'),w:dot.offsetWidth,h:dot.offsetHeight,r:gsap.getProperty(dot,'rotation')}},
+      onUpdate(){if(!a)return;const b=R(el),p=P.p,top=Math.min(a.y,b.y)-h,c=2*top-(a.y+b.y)/2;
+        gsap.set(dot,{x:a.x+(b.x-a.x)*p,y:(1-p)*(1-p)*a.y+2*(1-p)*p*c+p*p*b.y,width:a.w+(b.w-a.w)*p,height:a.h+(b.h-a.h)*p,rotation:a.r+360*p,transformOrigin:'50% 50%'})}},'<');
     squash()};
   if(seen||!ld.classList.contains('intro')){it.to(ld,{autoAlpha:0,duration:.35,ease:'power2.out'});return it}
   const ty=q('.ity');ty.innerHTML=ty.dataset.t.split(' ').map(w=>`<b class="iw">${[...w].map(ch=>`<span>${esc(ch)}</span>`).join('')}</b>`).join(' ');
@@ -305,12 +308,13 @@ const smIntro=(ld,tl)=>{
     .to(dot,{rotation:'+=360',duration:.4,ease:'power2.inOut'},'-=.1')
     .to(q('.is1'),{yPercent:-12,autoAlpha:0,duration:.28,ease:'power2.in'},'-=.12')
     .set(q('.is2'),{visibility:'visible'})
-    .from(q('.is2 small'),{opacity:0,y:10,duration:.25});
+    .from(q('.is2 small'),{opacity:0,y:12,duration:.4,ease:'power3.out'})
+    .to({},{duration:.55});
   const lis=qa('.is2 li');
   lis.forEach((li,i)=>{
-    it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})},i?'-=.44':'+=0');
+    it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})},i?'-=.55':'+=0');
     it.fromTo(li,{opacity:0,y:26},{opacity:1,y:0,duration:.24,ease:'power3.out'},'<');
-    hop(li.querySelector('.ph'),.3,innerWidth<640?60:110);
+    hop(li.querySelector('.ph'),.5,innerWidth<640?60:110);
     it.to({},{duration:i===lis.length-1?.15:0});
   });
   const cx=()=>ld.clientWidth/2,cy=()=>ld.clientHeight/2,big=()=>Math.min(ld.clientWidth,ld.clientHeight)*.12;
@@ -318,7 +322,7 @@ const smIntro=(ld,tl)=>{
     .to(dot,{x:()=>cx()-big()/2,y:()=>cy()-big()/2,width:big,height:big,rotation:'+=225',transformOrigin:'50% 50%',duration:.4,ease:'power3.inOut'},'<')
     .to(dot,{scale:1.3,duration:.09,ease:'power1.inOut',yoyo:true,repeat:1})
     .to(dot,{scale:0,duration:.16,ease:'power3.in'});
-  const g=q('.igrid'),cols=innerWidth<640?8:14,rows=Math.ceil((innerHeight/innerWidth)*cols)+1;g.style.setProperty('--cols',cols);
+  const g=q('.igrid'),cols=innerWidth<640?10:17,rows=Math.ceil((innerHeight/(innerWidth*1.24))*cols)+2;g.style.setProperty('--cols',cols);
   g.innerHTML=Array.from({length:cols*rows},(_,i)=>`<i${i%17===5?' class="b"':''}></i>`).join('');
   it.set(q('.is3'),{visibility:'visible'})
     .fromTo(qa('.igrid i'),{opacity:0,scale:0},{opacity:1,scale:1,duration:.3,ease:'back.out(3)',stagger:{amount:.35,from:'center',grid:[rows,cols]}},'<.05')
