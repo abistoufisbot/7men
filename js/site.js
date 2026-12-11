@@ -1,0 +1,342 @@
+{
+document.body.classList.remove('no-js');
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const HAS=typeof gsap!=='undefined'&&typeof ScrollTrigger!=='undefined';
+const AR='<span class="ar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- content (lists are written into the page at build time) ---------- */
+const R=(s,f)=>{const e=$(s);if(e&&!e.children.length)e.innerHTML=f()};
+const services=[
+  {k:'rec',t:'Recording',d:'Vocals, instruments and full band sessions, tracked in Studio A or B with our engineer, in a quiet villa far from the city.',img:'img/v/other-mic.webp'},
+  {k:'prod',t:'Production',d:'Beats, arrangements and full productions built around the artist, from a voice memo to a finished record. Made in Studio B.',img:'img/v/other-maschine.webp'},
+  {k:'lyrics',t:'Lyric writing',d:'Original lyrics or revisions to suit your theme, language and vocal style.',img:'img/v/studiob3.webp'},
+  {k:'comp',t:'Composition',d:'An original melody and harmony developed from your lyrics or idea.',img:'img/v/other-pads.webp'},
+  {k:'mix',t:'Mixing',d:'Mixes with weight and detail that keep the soul of the song, from individual tracks, with two rounds of revisions included.',img:'img/v/studioa1.webp'},
+  {k:'master',t:'Mastering',d:'The final polish and loudness of your stereo mix, delivered as a WAV master ready for streaming, radio and stage.',img:'img/v/other-seq.webp'}
+];
+const wall=[['img/v/studioa4.webp','The desk','Studio A'],['img/v/studiob1.webp','The wall','Studio B'],['img/v/studioa5.webp','Overview','Studio A'],['img/v/studioa1.webp','Console','Studio A'],['img/v/other-pads.webp','Pads','Studio B'],['img/v/studiob3.webp','Synths','Studio B'],['img/v/studioa2.webp','Lounge','Studio A']];
+const villa=[['img/v/salon3.webp','Salon','Pool table for the crew'],['img/v/suitea2.webp','Suites','Two suites and a guest room'],['img/v/pool.webp','Pool & garden','Olive trees and a long pool'],['img/v/garden-lounge.webp','Garden lounge','Tea between takes'],['img/v/salon2.webp','Dining room','Under Moroccan lanterns'],['img/v/kitchen.webp','Kitchen','Opens onto the pool'],['img/v/garden-table.webp','Garden table','Lunch outside'],['img/v/room-bed.webp','Guest room','Quiet nights'],['img/v/sport.webp','Gym','Bike and cross trainer'],['img/v/terrasse3.webp','Rooftop terrace','Under the reeds'],['img/v/terrasse2.webp','Terrace bar','Drinks at sunset']];
+const faqs=[
+  ['How does pricing work?','Every project is quoted on its own, based on the studio, the number of days, the engineer and the services you choose. Send a request and you get a personalised quote within 24 hours.'],
+  ['What does a stay at the villa include?','Your room, meals and cleaning are included. Airport transfers are not included.'],
+  ['Can we work without your sound engineer?','Yes. Book a Sevenmenstudio engineer for setup and recording support, or work on your own and bring your own engineer.'],
+  ['How long is a studio day?','A session is 4 or 8 hours. An 8-hour day excludes the lunch break, for example 10:00-14:00 and 15:00-19:00. Extra hours are quoted on request.'],
+  ['Where is SEVENMEN?','In Douar Rha, Sidi Bouzguia, in the countryside south of Marrakech, just under 20 km from the city in a straight line.'],
+  ['Which languages do you speak?','Arabic, French and English.'],
+  ['How fast do you reply?','Within 24 hours, on WhatsApp or by email.']
+];
+const collab=['Samira Saïd','Saad Lamjarred','Nora Fatehi','Sayf Nabeel','RedOne','Hind Ziadi','Jamila El Badaoui','Abd El Fattah Grini','Cheb Bilal'];
+
+const CC=['var(--bg)','var(--sand)','var(--sand3)','var(--bg)','var(--sand)','var(--sand3)'];
+R('#trk',()=>services.map((s,i)=>`<li class="sc" style="--i:${i};--c:${CC[i]}"><div class="sci"><i class="shd" aria-hidden="true"></i><div class="sct"><h3>${s.t}</h3><p>${s.d}</p><a class="btn" href="#book" data-pre="${s.k}">Request a quote ${AR}</a></div><div class="scp" data-cur="Quote"><img data-par src="${s.img}" alt="" loading="lazy" decoding="async"></div></div></li>`).join(''));
+const AS=[1.5,1.2,1.5,.8,1.5,1.3,1.5];
+R('#wall',()=>wall.map((w,i)=>`<figure style="--a:${AS[i]}" data-cur="View"><img src="${w[0]}" alt="${w[1]}" loading="lazy" decoding="async"><figcaption>${w[1]} <span>${w[2]}</span></figcaption></figure>`).join(''));
+R('#rail',()=>villa.map(v=>`<figure><div class="im"><img src="${v[0]}" alt="${esc(v[1])}" loading="lazy" decoding="async" draggable="false"></div><figcaption><b>${esc(v[1])}</b><span>${esc(v[2])}</span></figcaption></figure>`).join(''));
+R('#fqs',()=>faqs.map((f,i)=>`<details${i?'':' open'}><summary>${f[0]}<i aria-hidden="true"></i></summary><p>${f[1]}</p></details>`).join(''));
+R('#mq',()=>[...collab,...collab].map(c=>`<span>${c}</span>`).join(''));
+R('#svpicks',()=>services.map(s=>`<label class="pk"><input type="checkbox" name="need" value="${s.k}"><span><b>${s.t}</b></span><i class="ck"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></i></label>`).join(''));
+
+/* button labels roll on hover: the label is wrapped once, its text node kept so translation still reaches it */
+const btSync=()=>$$('.bt>span').forEach(x=>x.dataset.t=x.textContent.trim());
+$$('.btn').forEach(b=>{if(b.id==='cpy')return;const n=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(!n)return;const o=document.createElement('span'),i=document.createElement('span');o.className='bt';o.appendChild(i);b.insertBefore(o,n);i.appendChild(n)});btSync();
+
+/* ---------- languages: EN default, FR and ES; text swapped in place and remembered ---------- */
+const L10N=window.SM_I18N||{};
+let LANG=document.documentElement.lang||'en';
+const T=x=>(L10N[LANG]&&L10N[LANG][x])||x;
+const TA=['aria-label','alt','placeholder','data-cur'];
+const tn=[],ta=[];
+
+const stmt=$('#stmt'),STMT=stmt?stmt.textContent.trim():'';let words=[];
+const setStmt=()=>{if(!stmt)return;stmt.innerHTML=T(STMT).split(/\s+/).map(x=>`<span class="w">${esc(x)}</span>`).join(' ');words=$$('.w',stmt)};
+const applyLang=l=>{
+  LANG=L10N[l]||l==='en'?l:'en';
+  document.documentElement.lang=LANG;
+  tn.forEach(([n,raw,t])=>{n.nodeValue=raw.replace(t,()=>T(t))});
+  ta.forEach(([e,a,v])=>e.setAttribute(a,T(v)));
+  $$('.lng button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));pill();
+  try{localStorage.setItem('sm-lang',LANG)}catch(_){}
+  setStmt();btSync();if(window.__smLit)window.__smLit();
+  syncForm&&syncForm();
+  setPlay();
+  if(HAS)ScrollTrigger.refresh();
+};
+let syncForm=null;
+function pill(){const b=document.querySelector('.lng [aria-current=page]'),i=document.getElementById('lpi');if(!b||!i)return;i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft-3}px)`}
+addEventListener('resize',pill);
+const LNAME={en:'English',fr:'Français',es:'Español'};
+
+
+/* ---------- audio ---------- */
+const aud=$('#aud'),pl=$('#play');
+const wp=$('#wp');
+const setPlay=()=>{const on=!aud.paused,t=T(on?'Pause the session':'Play the session');pl.classList.toggle('on',on);pl.setAttribute('aria-pressed',String(on));if(wp){wp.classList.toggle('on',on);wp.setAttribute('aria-label',t);$('#wpl').textContent=t}$('#plb').textContent=t};
+const toggle=()=>{if(aud.paused){const p=aud.play();if(p&&p.catch)p.catch(()=>{$('#plb').textContent=T('Audio unavailable');if(wp)$('#wpl').textContent=T('Audio unavailable')})}else aud.pause()};
+pl.addEventListener('click',toggle);if(wp)wp.addEventListener('click',toggle);
+/* the floating player appears once the hero's own player has scrolled away */
+addEventListener('scroll',()=>{const h=$('#hframe');if(!h){pl.classList.remove('away');return}const r=h.getBoundingClientRect();pl.classList.toggle('away',r.bottom>innerHeight*.35)},{passive:true});
+aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);
+
+/* ---------- colour picker: accent and background, remembered on this device ---------- */
+{
+  const ACC=[['Majorelle','#2840d8'],['Terracotta','#c2532d'],['Saffron','#e3a417'],['Olive','#5e6b2c'],['Atlas teal','#0f6f6b'],['Rose','#c23f69'],['Ink','#141414'],['Copper','#9a5b2e']];
+  const GRD=[['White','#ffffff','#0e0d0c'],['Ivory','#fbf8f2','#13110e'],['Stone','#f3f2ee','#111214'],['Linen','#f7f1e8','#16120d']];
+  const root=document.documentElement,cp=$('#cpp'),cb=$('#cpb'),cc=$('#cpc'),note=$('#cpn');
+  const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const shade=(h,k)=>{const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
+  let st={a:'#2840d8',g:'#ffffff',m:'light'};
+  const dk=()=>st.m==='dark';
+  const apply=()=>{root.style.setProperty('--blue',st.a);root.style.setProperty('--blue-d',shade(st.a,.8));root.style.setProperty('--on',lum(st.a)>.4?'#141414':'#ffffff');const gg=GRD.find(x=>x[1]===st.g)||GRD[0];root.style.setProperty('--bg',dk()?gg[2]:gg[1]);root.dataset.mode=st.m;$$('#mdrow button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.m)));const md=$('#md');md.setAttribute('aria-pressed',String(dk()));md.setAttribute('aria-label',T(dk()?'Switch to light mode':'Switch to dark mode'));
+    cc.value=st.a;$$('#swa .sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.a)));$$('#swg .sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.g)));
+    try{localStorage.setItem('sm-colours',JSON.stringify(st))}catch(_){}};
+  $('#swa').innerHTML=ACC.map(([n,c])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  $('#swg').innerHTML=GRD.map(([n,c,d])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+  $$('#swg .sw').forEach((b,i)=>b.style.background=`linear-gradient(135deg,${GRD[i][1]} 50%,${GRD[i][2]} 50%)`);
+  try{const v=JSON.parse(localStorage.getItem('sm-colours')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.a)&&/^#[0-9a-f]{6}$/i.test(v.g))st={a:v.a,g:v.g,m:v.m==='dark'?'dark':'light'}}catch(_){}
+  apply();
+  $('#swa').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.a=b.dataset.c;apply();note.textContent=b.title+' · '+st.a});
+  $('#swg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.g=b.dataset.c;apply();note.textContent=b.title+' · '+st.g});
+  cc.addEventListener('input',()=>{st.a=cc.value;apply();note.textContent=T('Custom')+' · '+st.a});
+  $('#cpr').addEventListener('click',()=>{st={a:'#2840d8',g:'#ffffff',m:st.m};apply();note.textContent=T('Back to the original colours')});
+  $('#cpy2').addEventListener('click',async()=>{const t=`--accent: ${st.a};\n--background: ${st.g};`;try{await navigator.clipboard.writeText(t);note.textContent=T('Copied: ')+st.a+' / '+st.g}catch(_){note.textContent=st.a+' / '+st.g}});
+  /* light and dark: the new mode spreads out in a circle from the switch you pressed */
+  const setMode=(m,el)=>{if(m===st.m)return;const go=()=>{st.m=m;apply();const sec=$$('main>section').find(x=>{const r=x.getBoundingClientRect();return r.top<innerHeight*.55&&r.bottom>innerHeight*.55});document.body.style.backgroundColor=(sec&&sec.dataset.bg)||'var(--bg)'};
+    if(!document.startViewTransition||RM){go();return}
+    const r=(el||$('#md')).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    document.body.style.transition='none';
+    const vt=document.startViewTransition(go);
+    vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${rad}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.77,0,.175,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+    vt.finished.then(()=>document.body.style.transition='').catch(()=>{})};
+  $('#md').addEventListener('click',e=>setMode(dk()?'light':'dark',e.currentTarget));
+  $('#mdrow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m,b)});
+  const setOpen=o=>{cp.hidden=!o;cb.setAttribute('aria-expanded',String(o))};
+  cb.addEventListener('click',()=>setOpen(cp.hidden));
+  document.addEventListener('click',e=>{if(!cp.hidden&&!e.target.closest('#cp'))setOpen(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!cp.hidden){setOpen(false);cb.focus()}});
+}
+
+/* ---------- smooth scroll + anchors ---------- */
+let lenis=null;
+if(!RM&&FINE&&typeof Lenis!=='undefined'){lenis=new Lenis({lerp:.09,wheelMultiplier:1});if(HAS){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}else{const f=t=>{lenis.raf(t);requestAnimationFrame(f)};requestAnimationFrame(f)}}
+const goTo=t=>{if(!t)return;if(lenis)lenis.scrollTo(t,{offset:-80,duration:1.4});else t.scrollIntoView({behavior:RM?'auto':'smooth'})};
+const menu=$('#menu'),mb=$('#mb');
+const setMenu=on=>{menu.classList.toggle('on',on);mb.setAttribute('aria-expanded',String(on));mb.setAttribute('aria-label',T(on?'Close menu':'Open menu'));if(lenis)on?lenis.stop():lenis.start();document.body.style.overflow=on?'hidden':''};
+mb.addEventListener('click',()=>setMenu(!menu.classList.contains('on')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on'))setMenu(false)});
+/* page transition: a dark curtain sweeps up, names where you're going, and lifts on the new section */
+const pt=$('#pt'),ptl=$('#ptl');let busy=false;
+const curtain=(label,mid)=>{if(!HAS||RM){mid();return}if(busy)return;busy=true;
+  ptl.innerHTML=[...label].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
+  gsap.set(pt,{visibility:'visible',yPercent:100});
+  gsap.timeline({onComplete:()=>{busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}})
+    .fromTo(pt,{yPercent:100},{yPercent:0,duration:.6,ease:'power4.inOut'})
+    .from('#ptl span',{yPercent:110,duration:.5,stagger:.025,ease:'power3.out'},'-=.2')
+    .add(()=>{mid();if(HAS)ScrollTrigger.update()})
+    .to('#ptl span',{yPercent:-110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.25')
+    .to(pt,{yPercent:-100,duration:.7,ease:'power4.inOut'},'-=.2')};
+window.__smCurtain=curtain;
+const jump=t=>{if(!t)return;const y=t.getBoundingClientRect().top+scrollY-80;if(lenis)lenis.scrollTo(Math.max(0,y),{immediate:true,force:true});else scrollTo(0,Math.max(0,y))};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href'));const lab=a.classList.contains('logo')||a.getAttribute('href')==='#hero'?'SEVENMEN':(a.querySelector('.bt')||a).textContent.trim();
+  if(menu.classList.contains('on')){setMenu(false)}
+  if(a.closest('.nav,#menu,.fg,.logo')||a.classList.contains('logo'))curtain(lab,()=>jump(t));else goTo(t)});
+
+/* header hides on the way down, returns on the way up */
+{const hd=$('#hd');let last=0;addEventListener('scroll',()=>{const y=scrollY;hd.classList.toggle('hide',y>last&&y>400&&!menu.classList.contains('on'));last=y},{passive:true})}
+
+/* ---------- cursor, magnetic buttons, layered hero ---------- */
+if(FINE){
+  const c=$('#cur'),cl=$('#curl');let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
+  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;c.classList.add('vis')},{passive:true});
+  document.addEventListener('pointerleave',()=>c.classList.remove('vis'));
+  document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-cur]');if(t){c.classList.add('lg');cl.textContent=t.getAttribute('data-cur')}else c.classList.remove('lg');c.classList.toggle('inv',!!e.target.closest('.fin'));c.classList.toggle('hid',!!e.target.closest('.btn,.lng,.lbk,.wp')&&!t)});
+  const loop=()=>{cx+=(x-cx)*.25;cy+=(y-cy)*.25;c.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};loop();
+  if(!RM){
+    $$('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('pointerleave',()=>{b.style.transition='transform .6s var(--e),background .35s,color .35s';b.style.transform='';setTimeout(()=>b.style.transition='',600)})});
+    /* hero layers drift against each other with the pointer, like glass panes at different depths */
+    if($('#hframe')){const hf=$('#hframe'),hl=$('#hl'),gcs=$$('.gc[data-d]',hf);let tx=0,ty=0,ax=0,ay=0;
+    hf.addEventListener('pointermove',e=>{const r=hf.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5});
+    hf.addEventListener('pointerleave',()=>{tx=0;ty=0});
+    const hloop=()=>{ax+=(tx-ax)*.06;ay+=(ty-ay)*.06;hl.style.transform=`translate3d(${ax*-18}px,${ay*-14}px,0) scale(1.02)`;gcs.forEach(g=>{const d=+g.dataset.d;g.style.translate=`${ax*d}px ${ay*d}px`});requestAnimationFrame(hloop)};hloop();}
+  }
+}
+/* sound wave: three soft lines that breathe at rest and dance while the track plays */
+if($('#wave')){const cv=$('#wave'),cx=cv.getContext('2d');let W=0,H=0,amp=.25,vis=true;
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};size();new ResizeObserver(size).observe(cv);
+  const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe(cv);
+  const draw=t=>{requestAnimationFrame(draw);if(!vis||!W)return;const on=!aud.paused,tt=t/1000;
+    const beat=on?Math.pow(Math.max(0,Math.sin(tt*Math.PI*1.5)),8):0;amp+=((on?.75+beat*.6:.22)-amp)*.06;
+    cx.clearRect(0,0,W,H);
+    [[1,.95,2],[1.7,.5,1.4],[2.6,.28,1]].forEach(([f,a,lw],k)=>{cx.beginPath();for(let x=0;x<=W;x+=3){const u=x/W,env=Math.sin(u*Math.PI);const yv=H/2+env*amp*(H*.42)*(Math.sin(u*f*9+tt*(1.6+k*.7))*.6+Math.sin(u*f*23-tt*(2.3+k))*.4*(on?1:.4));x?cx.lineTo(x,yv):cx.moveTo(x,yv)}cx.strokeStyle=`rgba(255,255,255,${a})`;cx.lineWidth=lw;cx.stroke()});
+    if(RM)return};
+  requestAnimationFrame(draw);
+}
+
+/* ---------- photo viewer: the photo grows out of its frame into a full-screen print ---------- */
+{
+  const lb=$('#lb'),lbw=$('#lbw'),lbi=$('#lbi'),GROUPS=['.hzt figure','.pg figure','.rail figure','.abt .ph,.abt .duo div','.vis .ph'];
+  let list=[],idx=0,from=null,last=null,open=false;
+  const info=el=>{const im=el.querySelector('img'),fc=el.querySelector('figcaption');let t=im.alt||'',sub='';if(fc){const b=fc.querySelector('b');t=b?b.textContent:(fc.childNodes[0]?fc.childNodes[0].textContent.trim():t);const sp=fc.querySelector('span');sub=sp?sp.textContent:''}return{src:im.currentSrc||im.src,t,sub,ar:im.naturalWidth?im.naturalWidth/im.naturalHeight:1.5}};
+  const target=ar=>{const W=innerWidth,H=innerHeight-(innerWidth<640?120:96),m=innerWidth<640?12:32;let w=W-2*m,h=w/ar;if(h>H-2*m){h=H-2*m;w=h*ar}return{left:(W-w)/2,top:Math.max(m,(H-h)/2),width:w,height:h}};
+  const fill=()=>{const d=info(list[idx]);lbi.src=d.src;lbi.alt=d.t;$('#lbt').textContent=d.t;$('#lbs').textContent=d.sub;$('#lbn').textContent=`${idx+1} / ${list.length}`;return d};
+  const rectOf=el=>{const r=el.getBoundingClientRect();return{left:r.left,top:r.top,width:r.width,height:r.height}};
+  const show=el=>{const g=GROUPS.find(q=>el.matches(q));list=$$(g);idx=list.indexOf(el);from=el;last=document.activeElement;open=true;
+    const d=fill();lb.hidden=false;if(lenis)lenis.stop();document.body.style.overflow='hidden';const to=target(d.ar);
+    if(HAS&&!RM){gsap.set(lbw,{...rectOf(el),borderRadius:20});gsap.fromTo(lb,{backgroundColor:'rgba(0,0,0,0)'},{backgroundColor:getComputedStyle(document.documentElement).getPropertyValue('--lbg').trim(),duration:.35,clearProps:'backgroundColor'});gsap.to(lbw,{...to,borderRadius:12,duration:.5,ease:'power4.inOut'});gsap.fromTo('.lbb',{y:16,opacity:0},{y:0,opacity:1,duration:.3,delay:.25,ease:'power3.out'})}
+    else Object.assign(lbw.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+    $('#lbx').focus({preventScroll:true})};
+  const close=()=>{if(!open)return;open=false;const done=()=>{lb.hidden=true;if(lenis)lenis.start();document.body.style.overflow='';if(last&&last.focus)last.focus({preventScroll:true})};
+    const el=list[idx],r=el&&el.getBoundingClientRect();
+    if(HAS&&!RM&&r&&r.bottom>0&&r.top<innerHeight){gsap.to('.lbb',{opacity:0,duration:.2});gsap.to(lb,{backgroundColor:'rgba(0,0,0,0)',duration:.3,onComplete:()=>gsap.set(lb,{clearProps:'backgroundColor'})});gsap.to(lbw,{...rectOf(el),borderRadius:20,duration:.38,ease:'power3.inOut',onComplete:done})}
+    else if(HAS&&!RM)gsap.to(lb,{opacity:0,duration:.3,onComplete:()=>{gsap.set(lb,{clearProps:'opacity'});done()}});else done()};
+  const go=(dir,kb)=>{if(!open)return;idx=(idx+dir+list.length)%list.length;const d=fill();const to=target(d.ar);
+    if(HAS&&!RM&&!kb){gsap.to(lbw,{...to,duration:.35,ease:'power3.inOut'});gsap.fromTo(lbi,{opacity:0,xPercent:dir*4,filter:'blur(2px)'},{opacity:1,xPercent:0,filter:'blur(0px)',duration:.3,ease:'power3.out',clearProps:'filter'})}
+    else Object.assign(lbw.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'})};
+  const SEL=GROUPS.join(',');
+  $$(SEL).forEach(el=>{el.classList.add('zoomable');el.setAttribute('tabindex','0');el.setAttribute('role','button');if(!el.hasAttribute('data-cur'))el.setAttribute('data-cur','View')});
+  document.addEventListener('click',e=>{const el=e.target.closest(SEL);if(!el||open)return;const r=el.closest('.rail');if(r&&r.dataset.drag)return;e.preventDefault();show(el)});
+  document.addEventListener('keydown',e=>{if(open){if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1,true);if(e.key==='ArrowLeft')go(-1,true);if(e.key==='Tab'){const f=$$('.lbk button');const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}return}
+    const el=e.target.closest&&e.target.closest(SEL);if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(el)}});
+  $('#lbx').addEventListener('click',close);$('#lbp').addEventListener('click',()=>go(-1));$('#lbnx').addEventListener('click',()=>go(1));
+  lb.addEventListener('click',e=>{if(e.target===lb)close()});
+  let sx=null;lbw.addEventListener('pointerdown',e=>{sx=e.clientX});addEventListener('pointerup',e=>{if(sx===null||!open)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(dx<0?1:-1)});
+  addEventListener('resize',()=>{if(!open)return;const to=target(info(list[idx]).ar);Object.assign(lbw.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'})});
+}
+
+/* ---------- residence rail ---------- */
+if($('#rail')){const r=$('#rail'),pg=$('#prog');
+  const step=d=>{const f=r.querySelector('figure');const w=f?f.getBoundingClientRect().width+16:300;r.scrollBy({left:d*w,behavior:RM?'auto':'smooth'})};
+  $('#rprev').addEventListener('click',()=>step(-1));$('#rnext').addEventListener('click',()=>step(1));
+  r.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+  const up=()=>{const m=r.scrollWidth-r.clientWidth;const p=m>0?r.scrollLeft/m:1;pg.style.transform=`scaleX(${.1+.9*p})`};r.addEventListener('scroll',up,{passive:true});up();
+  if(FINE){let down=false,sx=0,sl=0,moved=0;
+    r.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=r.scrollLeft;r.classList.add('drag')});
+    addEventListener('pointermove',e=>{if(!down)return;moved=Math.abs(e.clientX-sx);r.scrollLeft=sl-(e.clientX-sx)});
+    addEventListener('pointerup',()=>{if(!down)return;down=false;r.classList.remove('drag');if(moved>6){r.dataset.drag='1';setTimeout(()=>delete r.dataset.drag,60)}const f=r.querySelector('figure');if(f){const w=f.getBoundingClientRect().width+16;r.scrollTo({left:Math.round(r.scrollLeft/w)*w,behavior:'smooth'})}});
+  }
+}
+
+/* ---------- quote form ---------- */
+{
+  const f=$('#bk'),err=$('#err'),done=$('#done'),fend=$('#fend');
+  const has=k=>!!f.querySelector(`input[name="need"][value="${k}"]:checked`);
+  const r=n=>{const e=f.querySelector(`input[name="${n}"]:checked`);return e?e.value:''};
+  const v=n=>(f.elements[n].value||'').trim();
+  const num=k=>{const e=f.elements[k];let n=parseInt(e.value,10);if(isNaN(n))n=+e.min;return Math.min(+e.max,Math.max(+e.min,n))};
+  const resOn=()=>has('studio')||has('rec'),stayOn=()=>has('stay');
+  const ccp=()=>['lyrics','comp','prod'].every(has);
+  const dIn=$('#f-date');{const d=new Date();dIn.min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  const fmtD=x=>{if(!x)return'';const p=x.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]);return isNaN(d)?x:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'})};
+  const stp=()=>$$('.stp',f).forEach(g=>{const i=g.querySelector('input'),n=num(i.name);g.querySelector('[data-st="-1"]').disabled=n<=+i.min;g.querySelector('[data-st="1"]').disabled=n>=+i.max});
+  let nightsTouched=false;
+  syncForm=()=>{const a=resOn(),b=stayOn();$('#d-studio').hidden=!a;$('#d-stay').hidden=!b;$('#n-stay').textContent=a?3:2;$('#n-det').textContent=1+(a?1:0)+(b?1:0)+1;stp()};
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const i=b.parentNode.querySelector('input');i.value=num(i.name)+(+b.dataset.st);i.value=num(i.name);if(i.name==='nights')nightsTouched=true;if(i.name==='days'&&!nightsTouched)f.elements.nights.value=num('days');stp()});
+  f.addEventListener('change',e=>{const t=e.target;if(t.type==='number'){t.value=num(t.name);if(t.name==='nights')nightsTouched=true}const k=t.closest('[data-k]');if(k){k.classList.remove('bad');const fe=k.querySelector(':scope>.fe');if(fe)fe.remove()}syncForm()});
+  const FIX={need:'Choose at least one option above.',room:'Choose Studio A or Studio B.',len:'Choose 4 or 8 hours.',date:'Pick a start date from today onwards.',eng:'Answer yes or no.',name:'Add your name or artist name.',email:'Enter an email like name@example.com.'};
+  const need=(k,ok,label,m)=>{const el=f.querySelector(`[data-k="${k}"]`);if(el){el.classList.toggle('bad',!ok);let fe=el.querySelector(':scope>.fe');if(!ok){if(!fe){fe=document.createElement('small');fe.className='fe';el.appendChild(fe)}fe.textContent=T(FIX[k])}else if(fe)fe.remove()}if(!ok)m.push(T(label))};
+  const check=()=>{const m=[];
+    const any=$$('input[name="need"]:checked',f).length>0;need('need',any,'what you need',m);
+    if(resOn()){need('room',!!r('room'),'a studio',m);need('len',!!r('len'),'a session length',m);need('date',!!v('date')&&v('date')>=dIn.min,'a start date',m);need('eng',!!r('eng'),'the sound engineer question',m)}
+    need('name',!!v('name'),'your name',m);need('email',/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')),'a valid email address',m);
+    err.textContent=m.length?T('Please add')+' '+(m.length>1?m.slice(0,-1).join(', ')+' '+T('and')+' '+m[m.length-1]:m[0])+'.':'';
+    if(m.length){const b=f.querySelector('.bad');if(b)goTo(b)}
+    return !m.length};
+  const pl=(n,a,b)=>n+' '+(n===1?a:b);
+  const msg=()=>{const out=['Hello Sevenmenstudio, I would like to request a quote.','','Name: '+v('name'),'Email: '+v('email')];
+    if(LANG!=='en')out.push('Preferred language: '+{fr:'French',es:'Spanish'}[LANG]);
+    if(v('phone'))out.push('Phone / WhatsApp: '+v('phone'));
+    out.push('','STUDIO BOOKING');
+    if(resOn())out.push('Studio: '+r('room'),'Session length: '+r('len')+' per day','Days: '+num('days'),'Start date: '+fmtD(v('date')),'Sound engineer: '+(r('eng')==='yes'?'Yes':'No'));else out.push('No studio booking');
+    out.push('','VILLA STAY',stayOn()?pl(num('nights'),'night','nights')+' for '+pl(num('guests'),'guest','guests'):'No');
+    out.push('','CREATIVE & AUDIO SERVICES');const sv=[];if(ccp())sv.push('Complete Creation Package (lyric writing, composition and production)');services.forEach(s=>{if(has(s.k)&&!(ccp()&&['lyrics','comp','prod'].includes(s.k)))sv.push(s.t)});
+    if(sv.length)sv.forEach(x=>out.push('- '+x));else out.push('None');
+    if(v('msg'))out.push('','PROJECT',v('msg'));
+    return out.join('\n')};
+  f.addEventListener('submit',e=>{e.preventDefault();if(!check())return;const m=msg();$('#out').textContent=m;
+    $('#s-wa').href='https://wa.me/212661602604?text='+encodeURIComponent(m);
+    $('#s-ml').href='mailto:Sevenmenstudio@gmail.com?subject='+encodeURIComponent('Quote request: '+v('name'))+'&body='+encodeURIComponent(m);
+    fend.hidden=true;done.hidden=false;done.focus({preventScroll:true});goTo(done);if(HAS)ScrollTrigger.refresh()});
+  $('#edit').addEventListener('click',()=>{done.hidden=true;fend.hidden=false;if(HAS)ScrollTrigger.refresh()});
+  $('#cpy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#out').textContent);b.textContent=T('Copied')}catch(_){b.textContent=T('Select the text above to copy')}setTimeout(()=>b.textContent=T('Copy the message'),2400)});
+  /* quote buttons around the page open the form already filled in */
+  const PRE={A:{need:['studio'],room:'Studio A'},B:{need:['studio'],room:'Studio B'},stay:{need:['studio','stay']},ccp:{need:['lyrics','comp','prod']}};
+  services.forEach(s=>PRE[s.k]={need:[s.k]});
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-pre]');if(!a)return;const o=PRE[a.dataset.pre];if(!o)return;e.preventDefault();
+    o.need.forEach(k=>{const i=f.querySelector(`input[name="need"][value="${k}"]`);if(i)i.checked=true});
+    if(o.room){const i=f.querySelector(`input[name="room"][value="${o.room}"]`);if(i)i.checked=true}
+    done.hidden=true;fend.hidden=false;err.textContent='';$$('.bad',f).forEach(x=>x.classList.remove('bad'));syncForm();if(HAS)ScrollTrigger.refresh();goTo($('#book'))});
+  syncForm();
+}
+
+/* ---------- wordmark fits the width exactly ---------- */
+const fit=()=>$$('#wm,#big').forEach(el=>{el.style.fontSize='100px';const pn=el.parentNode,cs=getComputedStyle(pn),av=pn.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=el.getBoundingClientRect().width;if(w)el.style.fontSize=(100*av/w*.99)+'px'});
+fit();addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(()=>{fit();if(HAS)ScrollTrigger.refresh()});
+
+/* ---------- language on load ---------- */
+setStmt();
+pill();if(document.fonts)document.fonts.ready.then(pill);
+setPlay();
+
+/* ---------- motion ---------- */
+const ld=$('#ld');
+if(!HAS||RM){if(ld)ld.remove()}
+else{
+  gsap.registerPlugin(ScrollTrigger);
+  const tl=gsap.timeline();
+  if(ld)tl.from('#ld p span',{yPercent:110,duration:.7,stagger:.04,ease:'power3.out'})
+    .to('#ld i',{scaleX:1,duration:.7,ease:'power2.inOut'},'<.1')
+    .to('#ld p span',{yPercent:-110,duration:.5,stagger:.03,ease:'power3.inOut'})
+    .to(ld,{yPercent:-100,duration:.8,ease:'power4.inOut',onComplete:()=>ld.remove()},'-=.2')
+    .from('#wm span',{yPercent:100,opacity:0,duration:1,stagger:.05,ease:'power4.out'},'-=.45')
+    .from('.hrow>*',{y:24,opacity:0,duration:.8,stagger:.08,ease:'power3.out'},'-=.7')
+    .from('#hl img',{scale:1.2,duration:1.8,ease:'power3.out'},'-=.9')
+    .from('.gc',{y:40,opacity:0,duration:1,stagger:.12,ease:'power3.out'},'-=1.2');
+
+  /* hero print opens to full bleed and the photo drifts */
+  const gp=()=>Math.max(innerWidth*.04,16);
+  const hfx=$('#hframe');
+  if(hfx)gsap.fromTo('#hframe',{clipPath:()=>`inset(0px ${gp()}px 0px ${gp()}px round 22px)`},{clipPath:'inset(0px 0px 0px 0px round 0px)',ease:'none',immediateRender:false,invalidateOnRefresh:true,scrollTrigger:{trigger:'#hframe',start:'top 70%',end:'top 5%',scrub:true}});
+  /* glass panes slide past the photo at their own speeds; the wordmark letters lift apart */
+  $$('#hframe .gc').forEach(g=>gsap.to(g,{y:-(+g.dataset.d)*4,ease:'none',scrollTrigger:{trigger:'#hframe',start:'top 60%',end:'bottom top',scrub:true}}));
+  gsap.to('#sp',{scaleX:1,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.3}});
+  if(hfx)gsap.to('#hl img',{yPercent:6,ease:'none',scrollTrigger:{trigger:'#hframe',start:'top bottom',end:'bottom top',scrub:true}});
+
+  /* statement lights up word by word as you read */
+  document.documentElement.classList.add('anim');
+  const lit=p=>{const n=Math.round(p*words.length);words.forEach((w,i)=>w.classList.toggle('on',i<n))};
+  const stt=stmt?ScrollTrigger.create({trigger:stmt,start:'top 85%',end:'bottom 45%',scrub:true,onUpdate:st=>lit(st.progress)}):{progress:0};
+  window.__smLit=()=>lit(stt.progress);
+    /* (figures shown as text: no count-up) */
+  /* gentle parallax inside framed photos */
+  $$('[data-par]').forEach(im=>gsap.fromTo(im,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
+  /* service cards stack: each one sinks back as the next slides over it */
+  const scs=$$('.sc .sci');scs.forEach((c,i)=>{if(i===scs.length-1)return;const st={trigger:scs[i+1].parentNode,start:'top bottom',end:'top 30%',scrub:true};gsap.to(c,{scale:.92,ease:'none',scrollTrigger:st});gsap.to(c.querySelector('.shd'),{opacity:.22,ease:'none',scrollTrigger:{...st}})});
+  /* photos open from a slit, like a shutter */
+  $$('.side .ph,.abt .ph,.vis .ph,.bkp,.abt .duo div').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)return;const im=el.querySelector('img');gsap.fromTo(el,{clipPath:'inset(18% 10% 18% 10% round 40px)'},{clipPath:'inset(0% 0% 0% 0% round 22px)',duration:1.4,ease:'power4.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});if(im&&!im.hasAttribute('data-par'))gsap.from(im,{scale:1.3,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}})});
+  /* headlines come into focus */
+  $$('.h2,.endt h2,.fd blockquote').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)return;gsap.from(el,{y:50,opacity:0,filter:'blur(14px)',duration:1.3,ease:'power3.out',clearProps:'filter',scrollTrigger:{trigger:el,start:'top 90%',once:true}})});
+  /* the inside reel: pinned and moved sideways on laptops, with a giant word drifting the other way */
+  const mm=gsap.matchMedia();
+  mm.add('(min-width:901px) and (pointer:fine)',()=>{const hz=$('#hz'),tr=$('#wall');if(!hz)return;document.documentElement.classList.add('pinned');
+    const dist=()=>Math.max(0,tr.scrollWidth-hz.clientWidth);
+    const tw=gsap.to(tr,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#inside',start:'top top+=10',end:()=>'+='+dist(),pin:true,scrub:.6,invalidateOnRefresh:true,anticipatePin:1}});
+    gsap.fromTo('#hzbg',{x:0},{x:()=>-innerWidth*.5,ease:'none',scrollTrigger:{trigger:'#inside',start:'top bottom',end:()=>'+='+(dist()+innerHeight*2),scrub:true,invalidateOnRefresh:true}});
+    $$('img',tr).forEach(im=>gsap.fromTo(im,{xPercent:-5},{xPercent:5,ease:'none',scrollTrigger:{trigger:im.parentNode,containerAnimation:tw,start:'left right',end:'right left',scrub:true}}));
+    return()=>document.documentElement.classList.remove('pinned')});
+  /* section transitions: the page ground changes colour as each section takes over */
+  document.documentElement.classList.add('secbg');
+  $$('main>section').forEach(sec=>{const c=sec.dataset.bg||'var(--bg)';ScrollTrigger.create({trigger:sec,start:'top 55%',end:'bottom 55%',onToggle:st=>{if(st.isActive)document.body.style.backgroundColor=c}})});
+  /* the finale sheet rises with rounded shoulders that square off */
+  {const g=()=>Math.max(innerWidth*.04,16);gsap.fromTo('#fin',{clipPath:()=>`inset(0px ${g()}px 0px ${g()}px round 64px 64px 0px 0px)`},{clipPath:'inset(0px 0px 0px 0px round 0px 0px 0px 0px)',ease:'none',immediateRender:false,invalidateOnRefresh:true,scrollTrigger:{trigger:'#fin',start:'top bottom',end:'top 25%',scrub:true}})}
+  /* nav dot follows the section you're in */
+  /* top-bar quote button waits until the hero one has scrolled away */
+  {const bar=$('#hd .bar'),hq=$('.hrow .btn');if(bar&&hq&&'IntersectionObserver' in window){new IntersectionObserver(([e])=>bar.classList.toggle('noq',e.isIntersecting||e.boundingClientRect.top>0),{threshold:0}).observe(hq)}else if(bar)bar.classList.remove('noq')}
+  $$('.nav a').forEach(a=>{const h=a.getAttribute('href')||'';const sec=h[0]==='#'?$(h):null;if(sec)ScrollTrigger.create({trigger:sec,start:'top 50%',end:'bottom 50%',onToggle:st=>a.classList.toggle('cur-on',st.isActive)})});
+  /* answers glide open and closed */
+  $$('details').forEach(d=>{const sm=d.querySelector('summary'),pp=d.querySelector('p');sm.addEventListener('click',e=>{e.preventDefault();if(!d.open){d.open=true;gsap.fromTo(pp,{height:0,opacity:0},{height:'auto',opacity:1,duration:.3,ease:'power3.out',clearProps:'height,opacity',onComplete:()=>ScrollTrigger.refresh()})}else gsap.to(pp,{height:0,opacity:0,duration:.22,ease:'power3.out',onComplete:()=>{d.open=false;gsap.set(pp,{clearProps:'height,opacity'});ScrollTrigger.refresh()}})})});
+  /* the giant footer wordmark slides in */
+  gsap.from('#big',{yPercent:40,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
+}
+}
