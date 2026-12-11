@@ -95,7 +95,7 @@ aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);
   $('#swa').innerHTML=ACC.map(([n,c])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $('#swg').innerHTML=GRD.map(([n,c,d])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $$('#swg .sw').forEach((b,i)=>b.style.background=`linear-gradient(135deg,${GRD[i][1]} 50%,${GRD[i][2]} 50%)`);
-  try{const v=JSON.parse(localStorage.getItem('sm-colours')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.a)&&/^#[0-9a-f]{6}$/i.test(v.g))st={a:v.a,g:v.g,m:v.m==='dark'?'dark':'light'}}catch(_){}
+  try{localStorage.removeItem('sm-colours');const v=null;if(v&&/^#[0-9a-f]{6}$/i.test(v.a)&&/^#[0-9a-f]{6}$/i.test(v.g))st={a:v.a,g:v.g,m:v.m==='dark'?'dark':'light'}}catch(_){}
   apply();
   $('#swa').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.a=b.dataset.c;apply();note.textContent=b.title+' · '+st.a});
   $('#swg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.g=b.dataset.c;apply();note.textContent=b.title+' · '+st.g});
