@@ -22,46 +22,25 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/"/>
   </url>
   <url>
-    <loc>https://sevenmenstudio.com/studio-a/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-a/"/>
+    <loc>https://sevenmenstudio.com/studios/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studios/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studios/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/estudios/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studios/"/>
   </url>
   <url>
-    <loc>https://sevenmenstudio.com/fr/studio-a/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-a/"/>
+    <loc>https://sevenmenstudio.com/fr/studios/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studios/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studios/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/estudios/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studios/"/>
   </url>
   <url>
-    <loc>https://sevenmenstudio.com/es/studio-a/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-a/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-a/"/>
-  </url>
-  <url>
-    <loc>https://sevenmenstudio.com/studio-b/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-b/"/>
-  </url>
-  <url>
-    <loc>https://sevenmenstudio.com/fr/studio-b/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-b/"/>
-  </url>
-  <url>
-    <loc>https://sevenmenstudio.com/es/studio-b/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/studio-b/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studio-b/"/>
+    <loc>https://sevenmenstudio.com/es/estudios/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sevenmenstudio.com/studios/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sevenmenstudio.com/fr/studios/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://sevenmenstudio.com/es/estudios/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sevenmenstudio.com/studios/"/>
   </url>
   <url>
     <loc>https://sevenmenstudio.com/services/</loc>
