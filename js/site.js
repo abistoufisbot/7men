@@ -417,28 +417,16 @@ const smIntro=(ld,tl)=>{
   addEventListener('keydown',function k(e){if(e.key==='Escape'&&playing){go();removeEventListener('keydown',k)}});
   /* ask first: one tap unlocks sound in every browser, then the intro and its score start together */
   tl.pause();ld.classList.add('ask');
-  /* the waiting room: a live timecode and a waveform idling behind the REC button */
-  const ent=q('.ienter'),tc=q('.itc'),cv=q('.iwave'),g2=cv.getContext('2d'),W={a:1},t00=performance.now();
-  const pad2=n=>String(n).padStart(2,'0');
-  const loop=()=>{if(!ld.classList.contains('ask'))return;const t=(performance.now()-t00)/1000,f=Math.floor(t*25);
-    tc.textContent=`00:${pad2(Math.floor(t/60))}:${pad2(Math.floor(t)%60)}:${pad2(f%25)}`;
-    const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
-    g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,w,h);g2.strokeStyle=getComputedStyle(ld).getPropertyValue('--blue').trim()||'#2840d8';
-    for(let k=0;k<3;k++){g2.beginPath();g2.globalAlpha=[.85,.35,.16][k];g2.lineWidth=[2,1.4,1][k];
-      for(let x=0;x<=w;x+=3){const n=x/w,e=Math.pow(Math.sin(Math.PI*n),1.6),y=h/2+Math.sin(n*22+t*(2.6+k*.9)+k*1.7)*Math.sin(n*6.5-t*1.1+k)*e*h*.38*W.a*(1-k*.18);x?g2.lineTo(x,y):g2.moveTo(x,y)}
-      g2.stroke()}
-    requestAnimationFrame(loop)};
+  /* the entrance: the square already beats at the end of the line; pressing play sends it off and the intro begins */
+  const ent=q('.ienter');
   const start=(e,withSound)=>{e.stopPropagation();if(playing||ent.dataset.go)return;ent.dataset.go='1';
     if(withSound){try{snd=smSfx();if(snd&&snd.ac.resume)snd.ac.resume();snd&&snd.arm()}catch(_){snd=null}}
-    tc.style.color='var(--blue)';
+    const sq=q('.ibeat');sq.style.animation='none';
     gsap.timeline({onComplete:()=>{ld.classList.remove('ask');playing=true;tl.play()}})
-      .to(W,{a:2.8,duration:.12,ease:'power2.out'})
-      .to(q('.ion i'),{scale:.25,rotation:135,duration:.35,ease:'back.in(2)'},0)
-      .to(q('.ion'),{scale:.9,duration:.12,yoyo:true,repeat:1,ease:'power2.out'},0)
-      .to(W,{a:0,duration:.45,ease:'power2.in'},.12)
-      .to(ent,{autoAlpha:0,duration:.35,ease:'power2.out'},.4)};
+      .to(sq,{scaleX:1.4,scaleY:.6,duration:.1,ease:'power2.out'})
+      .to(sq,{y:-innerHeight*.6,rotation:360,scaleX:.8,scaleY:1.25,duration:.45,ease:'power3.in'})
+      .to(qa('.ibody>*,.ihd'),{yPercent:-12,autoAlpha:0,duration:.3,stagger:.04,ease:'power2.in'},.12)};
   q('.ion').addEventListener('click',e=>start(e,true));q('.ioff').addEventListener('click',e=>start(e,false));
-  requestAnimationFrame(loop);
   requestAnimationFrame(()=>q('.ion').focus({preventScroll:true,focusVisible:false}));
   return it};
 const ld=$('#ld');
