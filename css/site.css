@@ -537,18 +537,19 @@ main,.fin{transition:opacity .25s}
 /* mobile menu: full height, links from the top, nothing floating over it */
 #menu{justify-content:flex-start;bottom:auto;height:100vh;height:100lvh;overflow-y:auto;padding-top:calc(112px + env(safe-area-inset-top,0px))}
 #menu{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-#menu{gap:0;padding-top:calc(100px + env(safe-area-inset-top,0px))}
+#menu{transition:clip-path .65s cubic-bezier(.77,0,.175,1) .1s,visibility 0s .8s;gap:0;padding-top:calc(100px + env(safe-area-inset-top,0px))}
 #menu .mnl{border-top:1px solid var(--line)}
 #menu .mnl li{border-bottom:1px solid var(--line)}
 #menu .mnl li,#menu .mi,#menu .mcard{opacity:0;transform:translateY(18px);transition:opacity .45s var(--e),transform .6s var(--e)}
+#menu.on{transition:clip-path .7s var(--e),visibility 0s}
+#menu:not(.on) .mnl li,#menu:not(.on) .mi,#menu:not(.on) .mcard{transform:translateY(-12px);transition-duration:.25s,.3s;transition-delay:calc((8 - var(--i))*.025s)}
 #menu.on .mnl li,#menu.on .mi,#menu.on .mcard{opacity:1;transform:none;transition-delay:calc(.22s + var(--i)*.055s)}
-#menu a.m{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:11px 0;font-size:clamp(30px,8.4vw,50px);line-height:1.05}
+#menu a.m{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 0;font-size:clamp(28px,8vw,48px);line-height:1.05}
 #menu .mn{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--mute);font-variation-settings:"wdth" 100;display:flex;align-items:center;gap:6px}
 #menu .ma{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sand);transition:background .3s,color .3s,transform .3s var(--e)}
 #menu .ma svg{width:14px;height:14px}
 #menu a.m:active .ma{transform:translateX(3px)}
 #menu a.m[aria-current=page]{color:var(--blue)}
-#menu a.m[aria-current=page] .mn::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
 #menu a.m[aria-current=page] .ma{background:var(--blue);color:var(--on)}
 #menu .mcard{margin-top:auto;display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:20px;background:var(--sand2)}
 #menu .mcard img{width:88px;height:88px;object-fit:cover;border-radius:14px}
