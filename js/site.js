@@ -295,7 +295,7 @@ const smIntro=(ld,tl)=>{
     const P={p:0};let a=null;
     it.fromTo(P,{p:0},{p:1,duration:d,ease:'sine.inOut',immediateRender:false,
       onStart(){a={x:gsap.getProperty(dot,'x'),y:gsap.getProperty(dot,'y'),w:dot.offsetWidth,h:dot.offsetHeight,r:gsap.getProperty(dot,'rotation')}},
-      onUpdate(){if(!a)return;const b=R(el),p=P.p,top=Math.min(a.y,b.y)-h,c=2*top-(a.y+b.y)/2;
+      onUpdate(){if(!a)return;const b=R(el),p=P.p,top=Math.min(a.y,b.y)-(b.y>a.y+20?h*.3:h),c=2*top-(a.y+b.y)/2;
         gsap.set(dot,{x:a.x+(b.x-a.x)*p,y:(1-p)*(1-p)*a.y+2*(1-p)*p*c+p*p*b.y,width:a.w+(b.w-a.w)*p,height:a.h+(b.h-a.h)*p,rotation:a.r+360*p,transformOrigin:'50% 50%'})}},'<');
     squash()};
   if(seen||!ld.classList.contains('intro')){it.to(ld,{autoAlpha:0,duration:.35,ease:'power2.out'});return it}
@@ -307,9 +307,15 @@ const smIntro=(ld,tl)=>{
     .to(dot,{scale:1,duration:.35,ease:'back.out(3)'})
     .to(dot,{rotation:'+=360',duration:.4,ease:'power2.inOut'},'-=.1')
     .to(q('.is1'),{yPercent:-12,autoAlpha:0,duration:.28,ease:'power2.in'},'-=.12')
-    .set(q('.is2'),{visibility:'visible'})
-    .from(q('.is2 small'),{opacity:0,y:12,duration:.4,ease:'power3.out'})
-    .to({},{duration:.55});
+    .set(q('.is2'),{visibility:'visible'});
+  /* the label types itself out with the blue square riding just after the last letter */
+  const sm=q('.is2 small');sm.innerHTML=[...sm.textContent].map(ch=>`<span>${esc(ch)}</span>`).join('');
+  const sms=qa('.is2 small span'),T={k:0};
+  const tip=k=>{const e=sms[Math.max(0,Math.min(sms.length,k)-1)],a=e.getBoundingClientRect(),b=ld.getBoundingClientRect(),z=Math.max(7,a.height*.28);
+    return{x:(k<1?a.left:a.right)-b.left+2,y:a.top-b.top+a.height*.8-z,width:z,height:z}};
+  it.to(dot,{...Object.fromEntries(['x','y','width','height'].map(n=>[n,()=>tip(0)[n]])),rotation:'+=180',transformOrigin:'50% 50%',duration:.3,ease:'power2.inOut'},'<')
+    .to(T,{k:sms.length,duration:sms.length*.04,ease:'none',onUpdate(){const k=Math.round(T.k);sms.forEach((e,i)=>e.style.visibility=i<k?'visible':'hidden');gsap.set(dot,{...tip(k),rotation:180+k*90})}})
+    .to(dot,{rotation:'+=0',duration:.12});
   const lis=qa('.is2 li');
   lis.forEach((li,i)=>{
     it.add(()=>{lis.forEach((x,j)=>{x.style.display=j<=i?'block':'none';x.classList.toggle('big',j===i)})},i?'-=.55':'+=0');

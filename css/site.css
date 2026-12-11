@@ -580,6 +580,7 @@ html.mopen .play,html.mopen .cp{opacity:0!important;visibility:hidden;pointer-ev
 #ld.intro .ity .iw{display:inline-block;font-weight:inherit;white-space:nowrap}
 #ld.intro .ity::after{content:"";display:inline-block;width:.06em;height:.8em;background:var(--blue);margin-left:.04em;vertical-align:-.05em}
 #ld.intro .ibr{margin-top:.08em;visibility:hidden}
+#ld.intro .is2 small span{visibility:hidden}
 #ld.intro .is2 small{display:block;font-size:clamp(17px,1.8vw,24px);color:var(--mute);margin-bottom:10px}
 #ld.intro .is2 li{font-variation-settings:"wdth" 112;font-weight:500;letter-spacing:-.03em;line-height:1.05;font-size:clamp(20px,2.2vw,30px);display:none;color:var(--mute)}
 #ld.intro .is2 li.big{font-size:clamp(54px,11vw,150px);color:var(--ink)}
