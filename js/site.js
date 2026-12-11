@@ -123,7 +123,7 @@ let lenis=null;
 if(!RM&&FINE&&typeof Lenis!=='undefined'){lenis=new Lenis({lerp:.09,wheelMultiplier:1});if(HAS){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}else{const f=t=>{lenis.raf(t);requestAnimationFrame(f)};requestAnimationFrame(f)}}
 const goTo=t=>{if(!t)return;if(lenis)lenis.scrollTo(t,{offset:-80,duration:1.4});else t.scrollIntoView({behavior:RM?'auto':'smooth'})};
 const menu=$('#menu'),mb=$('#mb');
-const setMenu=on=>{menu.classList.toggle('on',on);document.documentElement.classList.toggle('mopen',on);if(on)$('#hd').classList.remove('hide');mb.setAttribute('aria-expanded',String(on));mb.setAttribute('aria-label',T(on?'Close menu':'Open menu'));if(lenis)on?lenis.stop():lenis.start();document.body.style.overflow=on?'hidden':''};
+let mLock=false,mY=0;const lockScroll=on=>{if(on===mLock)return;mLock=on;const b=document.body.style;if(on){mY=scrollY;Object.assign(b,{position:'fixed',top:-mY+'px',left:'0',right:'0',width:'100%'})}else{Object.assign(b,{position:'',top:'',left:'',right:'',width:''});scrollTo(0,mY);if(lenis)lenis.scrollTo(mY,{immediate:true,force:true})}};const setMenu=on=>{menu.classList.toggle('on',on);document.documentElement.classList.toggle('mopen',on);if(on)$('#hd').classList.remove('hide');mb.setAttribute('aria-expanded',String(on));mb.setAttribute('aria-label',T(on?'Close menu':'Open menu'));if(lenis)on?lenis.stop():lenis.start();lockScroll(on)};
 mb.addEventListener('click',()=>setMenu(!menu.classList.contains('on')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on'))setMenu(false)});
 /* page transition: a dark curtain sweeps up, names where you're going, and lifts on the new section */
