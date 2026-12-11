@@ -307,6 +307,7 @@ const smSfx=()=>{
     pads.push(p);return p};
   let p1,p2,p3;
   const S={ac,
+    arm(){const t=now();noise(t,.05,.3,{f:1600,q:2,send:.15});osc('sine',50,t,.7,.3,{glide:100,send:.25,a:.03});osc('triangle',N(69),t+.08,.6,.08,{send:.6})},
     type(){noise(now(),.03,.13,{f:2200+Math.random()*1800,q:3,send:.05})},
     tick(){noise(now(),.02,.09,{f:4500+Math.random()*1500,q:4,send:.05})},
     brand(){const t=now();kick(t,.45);noise(t,.45,.07,{f:400,f2:3000,q:1.5,a:.05});p1=pad([45,52,55,59,60],.016,1.2)},
@@ -416,10 +417,28 @@ const smIntro=(ld,tl)=>{
   addEventListener('keydown',function k(e){if(e.key==='Escape'&&playing){go();removeEventListener('keydown',k)}});
   /* ask first: one tap unlocks sound in every browser, then the intro and its score start together */
   tl.pause();ld.classList.add('ask');
-  const ent=q('.ienter'),start=(e,withSound)=>{e.stopPropagation();if(playing||ent.dataset.go)return;ent.dataset.go='1';
-    if(withSound){try{snd=smSfx();if(snd&&snd.ac.resume)snd.ac.resume()}catch(_){snd=null}}
-    gsap.to(ent,{autoAlpha:0,duration:.3,ease:'power2.out',onComplete:()=>{ld.classList.remove('ask');playing=true;tl.play()}})};
+  /* the waiting room: a live timecode and a waveform idling behind the REC button */
+  const ent=q('.ienter'),tc=q('.itc'),cv=q('.iwave'),g2=cv.getContext('2d'),W={a:1},t00=performance.now();
+  const pad2=n=>String(n).padStart(2,'0');
+  const loop=()=>{if(!ld.classList.contains('ask'))return;const t=(performance.now()-t00)/1000,f=Math.floor(t*25);
+    tc.textContent=`00:${pad2(Math.floor(t/60))}:${pad2(Math.floor(t)%60)}:${pad2(f%25)}`;
+    const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+    g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,w,h);g2.strokeStyle=getComputedStyle(ld).getPropertyValue('--blue').trim()||'#2840d8';
+    for(let k=0;k<3;k++){g2.beginPath();g2.globalAlpha=[.85,.35,.16][k];g2.lineWidth=[2,1.4,1][k];
+      for(let x=0;x<=w;x+=3){const n=x/w,e=Math.pow(Math.sin(Math.PI*n),1.6),y=h/2+Math.sin(n*22+t*(2.6+k*.9)+k*1.7)*Math.sin(n*6.5-t*1.1+k)*e*h*.38*W.a*(1-k*.18);x?g2.lineTo(x,y):g2.moveTo(x,y)}
+      g2.stroke()}
+    requestAnimationFrame(loop)};
+  const start=(e,withSound)=>{e.stopPropagation();if(playing||ent.dataset.go)return;ent.dataset.go='1';
+    if(withSound){try{snd=smSfx();if(snd&&snd.ac.resume)snd.ac.resume();snd&&snd.arm()}catch(_){snd=null}}
+    tc.style.color='var(--blue)';
+    gsap.timeline({onComplete:()=>{ld.classList.remove('ask');playing=true;tl.play()}})
+      .to(W,{a:2.8,duration:.12,ease:'power2.out'})
+      .to(q('.ion i'),{scale:.25,rotation:135,duration:.35,ease:'back.in(2)'},0)
+      .to(q('.ion'),{scale:.9,duration:.12,yoyo:true,repeat:1,ease:'power2.out'},0)
+      .to(W,{a:0,duration:.45,ease:'power2.in'},.12)
+      .to(ent,{autoAlpha:0,duration:.35,ease:'power2.out'},.4)};
   q('.ion').addEventListener('click',e=>start(e,true));q('.ioff').addEventListener('click',e=>start(e,false));
+  requestAnimationFrame(loop);
   requestAnimationFrame(()=>q('.ion').focus({preventScroll:true,focusVisible:false}));
   return it};
 const ld=$('#ld');
