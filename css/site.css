@@ -536,7 +536,13 @@ main,.fin{transition:opacity .25s}
 .nf{min-height:60vh}
 /* mobile menu: full height, links from the top, nothing floating over it */
 #menu{justify-content:flex-start;bottom:auto;height:100vh;height:100lvh;overflow-y:auto;padding-top:calc(112px + env(safe-area-inset-top,0px))}
-#menu .mi{margin-top:24px}
+#menu{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#menu .mi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:28px;max-width:440px}
+#menu .mi .bl{grid-column:1/-1;justify-content:space-between}
+#menu .mi .ol{justify-content:center;padding:0 18px;box-shadow:inset 0 0 0 1px var(--line)}
+/* iPhone Safari draws the page under its floating bottom bar: hide the page once the menu has covered it */
+main,.fin{transition:visibility 0s}
+html.mopen main,html.mopen .fin{visibility:hidden;transition:visibility 0s .7s}
 html.mopen .play,html.mopen .cp{opacity:0!important;visibility:hidden;pointer-events:none}
 @media (max-width:640px){.hrow{padding-bottom:36px}}
 @media (max-width:900px){.cards3{grid-template-columns:minmax(0,1fr)}.phd .pi{grid-template-columns:minmax(0,1fr)}.phd .pim{aspect-ratio:4/3}}
