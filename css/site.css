@@ -4,7 +4,7 @@
    COLOUR pure white ground, near-black ink, warm sand band for the residence, Majorelle blue as the one sharp accent
    TYPE Archivo variable: expanded for the wordmark and titles (echoing the SEVENMEN sign), normal width for text
    LAYOUT laptop: wordmark across the top, intro row, wide print below; phone: wordmark, pitch, buttons, print */
-:root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#5f5c58;--line:#e6e2dc;--sand:#f4efe7;--blue:#2840d8;--blue-d:#1d31b3;--on:#fff;--surf:#fff;--glass:rgba(255,255,255,.82);--btn-bg:#141414;--btn-fg:#fff;--sand2:#f7f3ec;--sand3:#ece6dc;--field:#d3cdc4;--dim:#8f8a83;--err:#c62828;--lbg:rgba(255,255,255,.94);--g:max(4vw,16px);--r:22px;--e:cubic-bezier(.22,1,.36,1)}
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--mute:#5f5c58;--line:#e6e2dc;--sand:#f4efe7;--blue:#2840d8;--blue-d:#1d31b3;--on:#fff;--surf:#fff;--glass:rgba(255,255,255,.82);--btn-bg:#141414;--btn-fg:#fff;--sand2:#f7f3ec;--sand3:#ece6dc;--field:#ebe6df;--dim:#8f8a83;--err:#c62828;--lbg:rgba(255,255,255,.94);--g:max(4vw,16px);--r:22px;--e:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px;overflow-x:clip;-webkit-text-size-adjust:100%}
 html.lenis,html.lenis body{height:auto}
