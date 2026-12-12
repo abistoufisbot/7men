@@ -665,3 +665,4 @@ html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
 .fp{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .cp:has(>.cpp:not([hidden])){z-index:61}
 html.ilock,html.ilock body{overflow:hidden!important;overscroll-behavior:none}
+.pkg>.btn{justify-self:start}
