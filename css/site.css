@@ -619,7 +619,7 @@ html.shelled #smf{opacity:1;pointer-events:auto}
 html.shelled,html.shelled body{overflow:hidden!important}
 html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 
-#md,#mdrow,.cpp div:has(>#mdrow){display:none!important}
+#md{display:none!important}
 /* Desktop: keep the about block and the two studio cards within one screen */
 @media (min-width:901px){
   .abt{align-items:stretch}

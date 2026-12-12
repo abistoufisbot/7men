@@ -83,8 +83,10 @@ if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('pla
 
 /* ---------- colour picker: accent and background, remembered on this device ---------- */
 {
-  const ACC=[['Majorelle','#2840d8'],['Terracotta','#c2532d'],['Saffron','#e3a417'],['Olive','#5e6b2c'],['Atlas teal','#0f6f6b'],['Rose','#c23f69'],['Ink','#141414'],['Copper','#9a5b2e']];
-  const GRD=[['White','#ffffff','#0e0d0c'],['Ivory','#fbf8f2','#13110e'],['Stone','#f3f2ee','#111214'],['Linen','#f7f1e8','#16120d']];
+  /* Tropic Tonalities: Majorelle stays first as the house colour, then the seven tropic brights */
+  const ACC=[['Majorelle','#2840d8'],['Iris Orchid','#a767a5'],['Capri','#44bbca'],['Kiwi Colada','#bcca25'],['Sunny Lime','#dfef87'],['Bright Marigold','#ff8d00'],['Paradise Pink','#e4445e'],['Blazing Yellow','#fee715']];
+  /* backgrounds: [name, light, dark], each a soft wash of one tropic colour */
+  const GRD=[['White','#ffffff','#0e0d0c'],['Cloud Dancer','#f0eee9','#131210'],['Capri mist','#ecf7f9','#0b1719'],['Kiwi haze','#f5f8e4','#121509'],['Lime cream','#f9fce8','#13160b'],['Orchid blush','#f6eef6','#161016'],['Marigold sand','#fff4e6','#1a1209'],['Pink shell','#fdeef0','#1a0e10']];
   const root=document.documentElement,cp=$('#cpp'),cb=$('#cpb'),cc=$('#cpc'),note=$('#cpn');
   const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
   const shade=(h,k)=>{const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)};
@@ -96,7 +98,7 @@ if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('pla
   $('#swa').innerHTML=ACC.map(([n,c])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $('#swg').innerHTML=GRD.map(([n,c,d])=>`<button type="button" class="sw" data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $$('#swg .sw').forEach((b,i)=>b.style.background=`linear-gradient(135deg,${GRD[i][1]} 50%,${GRD[i][2]} 50%)`);
-  try{const v=JSON.parse(localStorage.getItem('sm-colours')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.a)&&/^#[0-9a-f]{6}$/i.test(v.g))st={a:v.a,g:v.g,m:'light'}}catch(_){}
+  try{const v=JSON.parse(localStorage.getItem('sm-colours')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.a)&&/^#[0-9a-f]{6}$/i.test(v.g))st={a:v.a,g:v.g,m:v.m==='dark'?'dark':'light'}}catch(_){}
   apply();
   $('#swa').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.a=b.dataset.c;apply();note.textContent=b.title+' · '+st.a});
   $('#swg').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.g=b.dataset.c;apply();note.textContent=b.title+' · '+st.g});
