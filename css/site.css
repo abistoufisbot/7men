@@ -664,3 +664,4 @@ html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
 /* Colour picker back on; the font tester sits just above it */
 .fp{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .cp:has(>.cpp:not([hidden])){z-index:61}
+html.ilock,html.ilock body{overflow:hidden!important;overscroll-behavior:none}
