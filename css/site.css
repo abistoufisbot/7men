@@ -642,3 +642,12 @@ html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 /* Show the whole ready message, and outline the secondary buttons like the options */
 .done pre{max-height:none;overflow:visible}
 .btn.ol{box-shadow:inset 0 0 0 1px var(--line)}
+/* Ready message: one block per section; two columns on desktop so the box fits one screen */
+.done pre>div+div{margin-top:1.1em}
+.done pre>div{break-inside:avoid}
+@media (min-width:901px){
+  .done{gap:14px}
+  .done pre{columns:2;column-gap:36px}
+  .done pre>div+div{margin-top:0}
+  .done pre>div{padding-bottom:1.1em}
+}

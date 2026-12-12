@@ -244,7 +244,7 @@ if($('#rail')){const r=$('#rail'),pg=$('#prog');
     err.textContent=m.length?T('Please add')+' '+(m.length>1?m.slice(0,-1).join(', ')+' '+T('and')+' '+m[m.length-1]:m[0])+'.':'';
     if(m.length){const b=f.querySelector('.bad');if(b)goTo(b)}
     return !m.length};
-  const pl=(n,a,b)=>n+' '+(n===1?a:b);
+  let lastMsg='';const pl=(n,a,b)=>n+' '+(n===1?a:b);
   const msg=()=>{const out=['Hello Sevenmenstudio, I would like to request a quote.','','Name: '+v('name'),'Email: '+v('email')];
     if(LANG!=='en')out.push('Preferred language: '+{fr:'French',es:'Spanish'}[LANG]);
     if(v('phone'))out.push('Phone / WhatsApp: '+v('phone'));
@@ -255,12 +255,12 @@ if($('#rail')){const r=$('#rail'),pg=$('#prog');
     if(sv.length)sv.forEach(x=>out.push('- '+x));else out.push('None');
     if(v('msg'))out.push('','PROJECT',v('msg'));
     return out.join('\n')};
-  f.addEventListener('submit',e=>{e.preventDefault();if(!check())return;const m=msg();$('#out').textContent=m;
+  f.addEventListener('submit',e=>{e.preventDefault();if(!check())return;const m=msg();lastMsg=m;const o=$('#out');o.textContent='';m.split('\n\n').forEach(t=>{const d=document.createElement('div');d.textContent=t;o.appendChild(d)});
     $('#s-wa').href='https://wa.me/212661602604?text='+encodeURIComponent(m);
     $('#s-ml').href='mailto:Sevenmenstudio@gmail.com?subject='+encodeURIComponent('Quote request: '+v('name'))+'&body='+encodeURIComponent(m);
     fend.hidden=true;done.hidden=false;done.focus({preventScroll:true});goTo(done);if(HAS)ScrollTrigger.refresh()});
-  $('#edit').addEventListener('click',()=>{done.hidden=true;fend.hidden=false;if(HAS)ScrollTrigger.refresh()});
-  $('#cpy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#out').textContent);b.textContent=T('Copied')}catch(_){b.textContent=T('Select the text above to copy')}setTimeout(()=>b.textContent=T('Copy the message'),2400)});
+  $('#edit').addEventListener('click',()=>{done.hidden=true;fend.hidden=false;if(HAS)ScrollTrigger.refresh();goTo(document.querySelector('#book .sh')||f)});
+  $('#cpy').addEventListener('click',async e=>{const b=e.currentTarget;const t=lastMsg;let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(_){}if(!ok){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(_){}a.remove()}b.textContent=T(ok?'Copied':'Select the text above to copy');setTimeout(()=>b.textContent=T('Copy the message'),2400)});
   /* quote buttons around the page open the form already filled in */
   const PRE={A:{need:['studio'],room:'Studio A'},B:{need:['studio'],room:'Studio B'},stay:{need:['studio','stay']},ccp:{need:['lyrics','comp','prod']}};
   services.forEach(s=>PRE[s.k]={need:[s.k]});
