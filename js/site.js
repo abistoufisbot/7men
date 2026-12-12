@@ -492,6 +492,39 @@ else{
 }
 }
 
+/* ---------- page morphs: one page grows into the next (cross-document view transitions) ---------- */
+const smMorph=(()=>{
+  const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+  let last=null;document.addEventListener('click',e=>{last=e.target.closest('a[href]')},true);
+  const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>40&&r.height>20&&r.bottom>0&&r.top<innerHeight};
+  /* the frame around a photo carries its rounded corners, so that is what flies */
+  const frame=im=>{const p=im&&im.parentElement;return p&&getComputedStyle(p).overflow!=='visible'?p:im};
+  const from=a=>{if(!a||a.closest('header,#menu,footer,.bc'))return{};
+    const box=a.closest('article,.side,figure,.card,.sc,.sci,.fd,.cards3>*,.pkg,li');
+    const im=(a.querySelector('img'))||(box&&box.querySelector('img'));
+    const ti=box&&box.querySelector('h3,h2');
+    return{m:vis(im)?frame(im):null,t:vis(ti)?ti:null}};
+  const to=()=>{const h=decodeURIComponent(location.hash.slice(1));const sec=(h&&document.getElementById(h))||document.querySelector('main>section');
+    if(!sec)return{};const im=sec.querySelector('.pim img,img'),ti=sec.querySelector('h1,h2'),ok=el=>el&&el.getClientRects().length>0;return{m:ok(im)?frame(im):null,t:ok(ti)?ti:null}};
+  const name=(o,on)=>{if(o.m)o.m.style.viewTransitionName=on?'sm-media':'';if(o.t)o.t.style.viewTransitionName=on?'sm-title':''};
+  addEventListener('pageswap',e=>{if(!e.viewTransition)return;const o=from(last);
+    const im=o.m&&(o.m.querySelector('img')||o.m);
+    try{sessionStorage.setItem('sm-morph',JSON.stringify({m:!!o.m,t:!!o.t,src:im?(im.currentSrc||im.src):''}))}catch(_){}
+    name(o,true);e.viewTransition.finished.finally(()=>name(o,false))});
+  addEventListener('pagereveal',e=>{if(!e.viewTransition)return;let f={};try{f=JSON.parse(sessionStorage.getItem('sm-morph')||'{}');sessionStorage.removeItem('sm-morph')}catch(_){}
+    const o=to();if(!f.m)o.m=null;if(!f.t)o.t=null;
+    /* landing on a page hero: the photo grows into it. Landing mid-page: the photo grows to fill the screen, then melts into the section */
+    let cover=null;if(f.m&&f.src&&!(o.m&&o.m.matches('.pim'))){cover=document.createElement('div');cover.className='smgrow smfull';cover.innerHTML=`<img alt="" src="${f.src}">`;document.body.appendChild(cover);o.m=cover;o.t=null}
+    name(o,true);e.viewTransition.finished.finally(()=>{name(o,false);if(cover)cover.animate([{opacity:1},{opacity:0,transform:'scale(1.04)'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished.then(()=>cover.remove())})});
+  /* the first step into the music frame is not a real navigation, so the photo grows by hand */
+  return a=>{const o=from(a);if(RMQ.matches||!o.m)return null;const r=o.m.getBoundingClientRect(),im=o.m.querySelector('img')||o.m;
+    const c=document.createElement('div');c.className='smgrow';c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(o.m).borderRadius}`;
+    c.innerHTML=`<img alt="" src="${im.currentSrc||im.src}">`;document.body.appendChild(c);
+    const g=c.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'},{left:'0px',top:'0px',width:innerWidth+'px',height:innerHeight+'px',borderRadius:'0px'}],{duration:850,easing:'cubic-bezier(.65,0,.15,1)',fill:'forwards'});
+    const m=document.querySelector('main');if(m)m.animate([{opacity:1},{opacity:0,transform:'translateY(-3vh) scale(.98)'}],{duration:500,easing:'ease',fill:'forwards'});
+    return()=>{g.finished.then(()=>c.animate([{opacity:1},{opacity:0,transform:'scale(1.04)'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished).then(()=>{c.remove();if(m)m.getAnimations().forEach(x=>x.cancel())})}};
+})();
+
 /* ---------- music between pages ---------- */
 {
   let inFrame=false;try{inFrame=parent!==window&&!!parent.SM_SHELL}catch(_){}
@@ -502,10 +535,10 @@ else{
   }else{
     const html=document.documentElement;let fr=null;
     window.SM_SHELL={sync(href,title){try{history.replaceState({sm:1},'',href)}catch(_){}document.title=title}};
-    const open=href=>{
+    const open=(href,a0)=>{
       if(!fr){if(!document.querySelector('base')){const bs=document.createElement('base');bs.href=location.href;document.head.prepend(bs)}
         fr=document.createElement('iframe');fr.id='smf';fr.title=document.title;document.body.appendChild(fr);
-        fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis)lenis.stop()}});
+        const grown=smMorph(a0);fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(grown)grown();if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis&&typeof lenis.stop==='function')lenis.stop()}});
         try{history.pushState({sm:1},'',href)}catch(_){}}
       fr.src=href};
     document.addEventListener('click',e=>{
@@ -513,7 +546,7 @@ else{
       const a=e.target.closest('a[href]');if(!a||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;
       const u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return;
       if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;
-      e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}open(u.href)});
+      e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}open(u.href,a)});
     addEventListener('popstate',e=>{if(fr&&!(e.state&&e.state.sm))location.reload()});
   }
 }

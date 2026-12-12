@@ -617,7 +617,7 @@ html.mopen .play,html.mopen .cp{opacity:0!important;visibility:hidden;pointer-ev
 #smf{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;z-index:2147483000;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .35s ease}
 html.shelled #smf{opacity:1;pointer-events:auto}
 html.shelled,html.shelled body{overflow:hidden!important}
-html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
+html.shelled body>*:not(#smf):not(audio):not(.smgrow){visibility:hidden!important}
 
 #md,#mdrow,.cpp div:has(>#mdrow){display:none!important}
 /* Desktop: keep the about block and the two studio cards within one screen */
@@ -665,3 +665,24 @@ html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
 .fp{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .cp:has(>.cpp:not([hidden])){z-index:61}
 html.ilock,html.ilock body{overflow:hidden!important;overscroll-behavior:none}
+/* Page morphs: the next page grows out of the one you leave */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+#hd{view-transition-name:sm-hd}
+.play{view-transition-name:sm-play}
+#cp{view-transition-name:sm-cp}
+#fp{view-transition-name:sm-fp}
+::view-transition-group(*){animation-duration:.85s;animation-timing-function:cubic-bezier(.65,0,.15,1)}
+::view-transition-old(root){animation:smOut .38s cubic-bezier(.4,0,.2,1) both}
+::view-transition-new(root){animation:smIn .8s cubic-bezier(.22,1,.36,1) .22s both}
+::view-transition-old(sm-media),::view-transition-new(sm-media){width:100%;height:100%;object-fit:cover}
+::view-transition-old(sm-title){animation:smFade .35s ease both}
+::view-transition-new(sm-title){animation:smFade .5s ease .25s reverse both}
+::view-transition-group(sm-media){z-index:2}
+::view-transition-group(sm-hd),::view-transition-group(sm-play),::view-transition-group(sm-cp),::view-transition-group(sm-fp){z-index:3}
+@keyframes smOut{to{opacity:0;transform:translateY(-3vh) scale(.98)}}
+@keyframes smIn{from{opacity:0;transform:translateY(5vh)}}
+@keyframes smFade{to{opacity:0}}
+.smgrow{position:fixed;z-index:2147483001;overflow:hidden;pointer-events:none}
+.smgrow img{width:100%;height:100%;object-fit:cover}
+.smgrow.smfull{inset:0}
