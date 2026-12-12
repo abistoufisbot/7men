@@ -619,7 +619,7 @@ html.shelled #smf{opacity:1;pointer-events:auto}
 html.shelled,html.shelled body{overflow:hidden!important}
 html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 
-#md,#cp,#mdrow{display:none!important}
+#md,#mdrow,.cpp div:has(>#mdrow){display:none!important}
 /* Desktop: keep the about block and the two studio cards within one screen */
 @media (min-width:901px){
   .abt{align-items:stretch}
@@ -660,3 +660,7 @@ html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 .fpo[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);background:var(--surf)}
 .cprow #fpr{border:0;background:none;padding:6px 0;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:var(--ink)}
 html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
+
+/* Colour picker back on; the font tester sits just above it */
+.fp{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.cp:has(>.cpp:not([hidden])){z-index:61}
