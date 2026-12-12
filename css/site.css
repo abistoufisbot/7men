@@ -666,3 +666,4 @@ html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
 .cp:has(>.cpp:not([hidden])){z-index:61}
 html.ilock,html.ilock body{overflow:hidden!important;overscroll-behavior:none}
 .pkg>.btn{justify-self:start}
+.fg a[aria-current="page"]{opacity:.5;pointer-events:none}
