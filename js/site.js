@@ -141,8 +141,8 @@ const curtain=(label,mid)=>{if(!HAS||RM){mid();return}if(busy)return;busy=true;
 window.__smCurtain=curtain;
 const jump=t=>{if(!t)return;const y=t.getBoundingClientRect().top+scrollY-80;if(lenis)lenis.scrollTo(Math.max(0,y),{immediate:true,force:true});else scrollTo(0,Math.max(0,y))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href'));const lab=a.classList.contains('logo')||a.getAttribute('href')==='#hero'?'SEVENMEN':(a.querySelector('.bt')||a).textContent.trim();
-  if(menu.classList.contains('on')){setMenu(false)}
-  if(a.closest('.nav,#menu,.fg,.logo')||a.classList.contains('logo'))curtain(lab,()=>jump(t));else goTo(t)});
+  /* same page: always a smooth glide, never the curtain (the curtain is for changing pages) */
+  if(menu.classList.contains('on')){setMenu(false);requestAnimationFrame(()=>goTo(t))}else goTo(t)});
 
 /* header hides on the way down, returns on the way up */
 {const hd=$('#hd');let last=0;addEventListener('scroll',()=>{const y=scrollY;hd.classList.toggle('hide',y>last&&y>400&&!menu.classList.contains('on'));last=y},{passive:true})}
@@ -490,14 +490,52 @@ else{
   /* the giant footer wordmark slides in */
   gsap.from('#big',{yPercent:40,ease:'none',scrollTrigger:{trigger:'footer',start:'top bottom',end:'bottom bottom',scrub:true}});
 }
+/* ---------- curtain between pages ----------
+   Leaving: the curtain rises over this page and names the page you're going to.
+   Arriving: the new page starts under the curtain (a flag in sessionStorage), then it lifts.
+   Same-page anchors, outside links, new tabs, back/forward and reduced motion get no curtain. */
+const PT_OK=HAS&&!RM&&!!pt;
+const ptLabel=(a,u)=>{
+  if(a.closest('.lng'))return a.getAttribute('title')||a.textContent.trim();
+  const n=[...document.querySelectorAll('#hd .nav a')].find(x=>{try{return new URL(x.href).pathname===u.pathname}catch(_){return false}});
+  return n?n.textContent.trim():'SEVENMEN'};
+const ptLink=e=>{
+  if(!PT_OK||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return null;
+  const a=e.target.closest('a[href]');if(!a||(a.target&&a.target!=='_self')||a.hasAttribute('download')||a.hasAttribute('data-go'))return null;
+  const u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return null;
+  if(u.pathname===location.pathname&&u.search===location.search)return null;
+  return {a,u,label:ptLabel(a,u)}};
+const ptCover=(label,then)=>{if(busy)return;busy=true;
+  try{sessionStorage.setItem('sm-pt',label);sessionStorage.setItem('sm-intro','1')}catch(_){}
+  ptl.innerHTML=[...label].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
+  gsap.set(pt,{visibility:'visible',yPercent:100});
+  gsap.timeline({onComplete:then})
+    .fromTo(pt,{yPercent:100},{yPercent:0,duration:.55,ease:'power4.inOut'})
+    .from('#ptl span',{yPercent:110,duration:.45,stagger:.02,ease:'power3.out'},'-=.2')};
+if(PT_OK){
+  let inLabel=null;try{inLabel=sessionStorage.getItem('sm-pt');sessionStorage.removeItem('sm-pt')}catch(_){}
+  if(inLabel!==null&&document.documentElement.classList.contains('ptin')){busy=true;
+    ptl.innerHTML=[...inLabel].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
+    gsap.set(pt,{visibility:'visible',yPercent:0});document.documentElement.classList.remove('ptin');
+    const lift=()=>gsap.timeline({onComplete:()=>{busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}})
+      .to('#ptl span',{yPercent:-110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.15')
+      .to(pt,{yPercent:-100,duration:.7,ease:'power4.inOut'},'-=.2');
+    Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,400))]).then(lift)}
+  /* coming back with the browser's back button from a page kept in memory: no curtain left on screen */
+  addEventListener('pageshow',e=>{if(e.persisted){busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100});try{sessionStorage.removeItem('sm-pt')}catch(_){}}});
+}
+document.documentElement.classList.remove('ptin');
+window.__smPT={ok:PT_OK,link:ptLink,cover:ptCover,hide:()=>{if(PT_OK){busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}}};
 }
 
 /* ---------- music between pages ---------- */
 {
+  const SP=window.__smPT||{ok:false,link:()=>null,cover:(l,t)=>t(),hide:()=>{}};const ptLink=SP.link,ptCover=SP.cover;
   let inFrame=false;try{inFrame=parent!==window&&!!parent.SM_SHELL}catch(_){}
   if(inFrame){
     /* inside the frame: outside links leave the frame; keep the address bar and title in step */
-    document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)a.target='_top'});
+    document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin){a.target='_top';return}
+      const L=ptLink(e);if(L){e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}ptCover(L.label,()=>location.assign(L.u.href))}});
     try{parent.SM_SHELL.sync(location.href,document.title)}catch(_){}
   }else{
     const html=document.documentElement;let fr=null;
@@ -505,7 +543,7 @@ else{
     const open=href=>{
       if(!fr){if(!document.querySelector('base')){const bs=document.createElement('base');bs.href=location.href;document.head.prepend(bs)}
         fr=document.createElement('iframe');fr.id='smf';fr.title=document.title;document.body.appendChild(fr);
-        fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis)lenis.stop()}});
+        fr.addEventListener('load',()=>{SP.hide();if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis&&typeof lenis.stop==='function')lenis.stop()}});
         try{history.pushState({sm:1},'',href)}catch(_){}}
       fr.src=href};
     document.addEventListener('click',e=>{
@@ -513,7 +551,9 @@ else{
       const a=e.target.closest('a[href]');if(!a||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;
       const u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^https?:$/.test(u.protocol))return;
       if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;
-      e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}open(u.href)});
+      const L=ptLink(e);e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}if(L)ptCover(L.label,()=>open(u.href));else open(u.href)});
+    /* music off: a page link gets the curtain, then the browser goes to the page */
+    document.addEventListener('click',e=>{const L=ptLink(e);if(!L)return;e.preventDefault();if(typeof setMenu==='function')try{setMenu(false)}catch(_){}ptCover(L.label,()=>location.assign(L.u.href))});
     addEventListener('popstate',e=>{if(fr&&!(e.state&&e.state.sm))location.reload()});
   }
 }
