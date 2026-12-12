@@ -335,7 +335,11 @@ const smSfx=()=>{
 const smIntro=(ld,tl)=>{
   const q=s=>ld.querySelector(s),qa=s=>[...ld.querySelectorAll(s)];
   let seen=false;try{seen=sessionStorage.getItem('sm-intro')==='1'}catch(_){}
-  const done=()=>{try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}ld.remove()};
+  const blk=e=>{if(ld.isConnected&&document.documentElement.classList.contains('ilock')){e.preventDefault();e.stopImmediatePropagation()}};
+  const SK=[' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'];const blkK=e=>{if(SK.includes(e.key)&&!(e.target.closest&&e.target.closest('button')))blk(e)};
+  const lockI=on=>{document.documentElement.classList.toggle('ilock',on);if(lenis){on?lenis.stop():lenis.start()}
+    const m=on?'addEventListener':'removeEventListener';window[m]('wheel',blk,{capture:true,passive:false});window[m]('touchmove',blk,{capture:true,passive:false});window[m]('keydown',blkK,{capture:true})};
+  const done=()=>{try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}lockI(false);ld.remove()};
   let snd=null,playing=false;const cues=[],cue=(at,f)=>cues.push([at,f]);let nl=0;
   const it=gsap.timeline({onComplete:done});
   const dot=q('.idot'),R=el=>{const a=el.getBoundingClientRect(),b=ld.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
@@ -354,7 +358,7 @@ const smIntro=(ld,tl)=>{
   if(!seen&&getComputedStyle(ld).visibility==='hidden')seen=true;
   if(seen||!ld.classList.contains('intro')){it.to(ld,{autoAlpha:0,duration:.35,ease:'power2.out'});return it}
   const ty=q('.ity');ty.innerHTML=ty.dataset.t.split(' ').map(w=>`<b class="iw">${[...w].map(ch=>`<span>${esc(ch)}</span>`).join('')}</b>`).join(' ');
-  ld.classList.add('run');
+  ld.classList.add('run');scrollTo(0,0);lockI(true);
   it.set(q('.is1'),{visibility:'visible'}).addLabel('ty','+=.05')
     .to(qa('.ity span'),{visibility:'visible',duration:0,stagger:.028},'ty')
     .fromTo(q('.ibr'),{visibility:'visible',yPercent:60,opacity:0},{yPercent:0,opacity:1,duration:.4,ease:'power3.out'},'+=.02').addLabel('brand','<')
@@ -414,7 +418,7 @@ const smIntro=(ld,tl)=>{
   cues.forEach(([at,f])=>it.call(()=>{if(snd)try{f()}catch(_){}},null,at));
   const skip=q('.iskip');
   const go=()=>{if(!playing)return;const end=it.duration()-.8;if(tl.time()<end){if(snd){snd.stop();snd=null}tl.seek(end);const p=R(q('.is5 .isq'));gsap.set(dot,{x:p.x,y:p.y,width:p.w,height:p.h,scale:1,rotation:0,opacity:1})}};
-  skip.addEventListener('click',go);ld.addEventListener('click',go);
+  skip.addEventListener('click',go);
   addEventListener('keydown',function k(e){if(e.key==='Escape'&&playing){go();removeEventListener('keydown',k)}});
   /* ask first: one tap unlocks sound in every browser, then the intro and its score start together */
   tl.pause();ld.classList.add('ask');
