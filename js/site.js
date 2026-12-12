@@ -505,7 +505,7 @@ else{
     const open=href=>{
       if(!fr){if(!document.querySelector('base')){const bs=document.createElement('base');bs.href=location.href;document.head.prepend(bs)}
         fr=document.createElement('iframe');fr.id='smf';fr.title=document.title;document.body.appendChild(fr);
-        fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis)lenis.stop()}});
+        fr.addEventListener('load',()=>{if(!html.classList.contains('shelled')){html.classList.add('shelled');if(window.gsap)gsap.ticker.sleep();if(typeof lenis!=='undefined'&&lenis&&typeof lenis.stop==='function')lenis.stop()}});
         try{history.pushState({sm:1},'',href)}catch(_){}}
       fr.src=href};
     document.addEventListener('click',e=>{

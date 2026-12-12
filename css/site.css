@@ -665,3 +665,15 @@ html.mopen .fp{opacity:0!important;visibility:hidden;pointer-events:none}
 .fp{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .cp:has(>.cpp:not([hidden])){z-index:61}
 html.ilock,html.ilock body{overflow:hidden!important;overscroll-behavior:none}
+/* Calm page change: a soft fade, with the menu, player and buttons staying put */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+#hd{view-transition-name:sm-hd}
+.play{view-transition-name:sm-play}
+#cp{view-transition-name:sm-cp}
+#fp{view-transition-name:sm-fp}
+::view-transition-group(sm-hd),::view-transition-group(sm-play),::view-transition-group(sm-cp),::view-transition-group(sm-fp){animation-duration:.4s}
+::view-transition-old(root){animation:smOut .25s ease-out both}
+::view-transition-new(root){animation:smIn .45s cubic-bezier(.22,1,.36,1) .1s both}
+@keyframes smOut{to{opacity:0}}
+@keyframes smIn{from{opacity:0;transform:translateY(12px)}}
