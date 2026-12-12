@@ -635,3 +635,7 @@ html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 @media (min-width:901px){
   .bkp{aspect-ratio:auto;height:min(calc(100vh - 140px),860px);top:110px}
 }
+/* Text fields look like the unselected option buttons */
+.in{border:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.in:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.bad .in{box-shadow:inset 0 0 0 1px #c62828}
