@@ -28,7 +28,7 @@ const faqs=[
   ['Which languages do you speak?','Arabic, French and English.'],
   ['How fast do you reply?','Within 24 hours, on WhatsApp or by email.']
 ];
-const collab=['Samira Saïd','Saad Lamjarred','Nora Fatehi','Sayf Nabeel','RedOne','Hind Ziadi','Jamila El Badaoui','Abd El Fattah Grini','Cheb Bilal'];
+const collab=['Samira Saïd','GIMS','Saad Lamjarred','Niska','ElGrandeToto','Nora Fatehi','L’Algérino','RedOne','Sayf Nabeel','Hind Ziadi','Cheb Bilal','Jamila El Badaoui','Abd El Fattah Grini'];
 
 const CC=['var(--bg)','var(--sand)','var(--sand3)','var(--bg)','var(--sand)','var(--sand3)'];
 R('#trk',()=>services.map((s,i)=>`<li class="sc" style="--i:${i};--c:${CC[i]}"><div class="sci"><i class="shd" aria-hidden="true"></i><div class="sct"><h3>${s.t}</h3><p>${s.d}</p><a class="btn" href="#book" data-pre="${s.k}">Request a quote ${AR}</a></div><div class="scp" data-cur="Quote"><img data-par src="${s.img}" alt="" loading="lazy" decoding="async"></div></div></li>`).join(''));
