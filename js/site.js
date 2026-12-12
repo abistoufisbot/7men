@@ -513,3 +513,44 @@ else{
     addEventListener('popstate',e=>{if(fr&&!(e.state&&e.state.sm))location.reload()});
   }
 }
+
+/* Font tester: preview other heading and text fonts, saved in this browser only */
+(()=>{
+  const H=['Archivo','Inter Tight','Space Grotesk','Syne','Unbounded','Bricolage Grotesque','Sora','Playfair Display','Fraunces','DM Serif Display','Instrument Serif','Cormorant Garamond'];
+  const B=['Archivo','Inter','DM Sans','Manrope','Work Sans','Instrument Sans','Figtree','Plus Jakarta Sans'];
+  const ONE=['DM Serif Display','Instrument Serif'];
+  const HS='h1,h2,h3,.h2,.wide,.logo,#menu a.m,.wm,.stmt,.side h3,.sct h3,.pkg b,.hzbg,.fd blockquote,.mq span,legend,.done h3,.endt h2,.big,.pt p,.phd h1,.cards3 h3,#ld p,#ld.intro .is2 li,#ld.intro .icount,#ld.intro .ivilla,#ld.intro .iwm,#ld.intro .ion';
+  const BS='body,button:not(.fpo),input,textarea,select,.in,.stp input';
+  let st={h:'Archivo',b:'Archivo'};
+  try{const v=JSON.parse(localStorage.getItem('sm-fonts')||'null');if(v&&H.includes(v.h)&&B.includes(v.b))st=v}catch(_){}
+  const loaded=new Set(['Archivo']);
+  const load=fs=>{const need=fs.filter(f=>!loaded.has(f));if(!need.length)return;need.forEach(f=>loaded.add(f));
+    const l=document.createElement('link');l.rel='stylesheet';
+    l.href='https://fonts.googleapis.com/css2?'+need.map(f=>'family='+f.replace(/ /g,'+')+(ONE.includes(f)?'':':wght@400;500;600;700')).join('&')+'&display=swap';
+    document.head.appendChild(l)};
+  const css=document.createElement('style');css.id='fontx';document.head.appendChild(css);
+  const q=f=>`'${f}',Archivo,system-ui,sans-serif`;
+  const apply=()=>{load([st.h,st.b]);
+    css.textContent=(st.b!=='Archivo'?`${BS}{font-family:${q(st.b)}!important}`:'')+(st.h!=='Archivo'?`${HS}{font-family:${q(st.h)}!important;font-variation-settings:normal!important}`:'');
+    document.querySelectorAll('#fpp .fpo').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.f));
+    const n=document.getElementById('fpn');if(n)n.textContent='Headings: '+st.h+' · Text: '+st.b;
+    try{localStorage.setItem('sm-fonts',JSON.stringify(st))}catch(_){}};
+  const wrap=document.createElement('div');wrap.className='cp fp';wrap.id='fp';
+  const opts=(k,list)=>list.map(f=>`<button type="button" class="fpo" data-k="${k}" data-f="${f}" style="font-family:${q(f)}">${f}</button>`).join('');
+  wrap.innerHTML=`<div aria-label="Font picker" class="cpp" hidden id="fpp" role="dialog">
+<div><h3>Try a font</h3><p>Preview the site in other fonts. Only you see it, on this browser.</p></div>
+<div><p style="margin-bottom:8px">Headings</p><div class="fpg">${opts('h',H)}</div></div>
+<div><p style="margin-bottom:8px">Text</p><div class="fpg">${opts('b',B)}</div></div>
+<div class="cprow"><button id="fpr" type="button">Reset to Archivo</button></div>
+<p aria-live="polite" class="cpn" id="fpn"></p></div>
+<button aria-controls="fpp" aria-expanded="false" aria-label="Try a font" class="cpb fpb" type="button">Aa</button>`;
+  document.body.appendChild(wrap);
+  const pan=wrap.querySelector('#fpp'),btn=wrap.querySelector('.fpb');
+  const open=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o)load(H.concat(B))};
+  btn.addEventListener('click',e=>{e.stopPropagation();open(pan.hidden)});
+  pan.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('.fpo');if(b){st[b.dataset.k]=b.dataset.f;apply()}});
+  wrap.querySelector('#fpr').addEventListener('click',()=>{st={h:'Archivo',b:'Archivo'};apply()});
+  document.addEventListener('click',()=>open(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+  apply();
+})();
