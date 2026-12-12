@@ -620,3 +620,14 @@ html.shelled,html.shelled body{overflow:hidden!important}
 html.shelled body>*:not(#smf):not(audio){visibility:hidden!important}
 
 #md,#cp,#mdrow{display:none!important}
+/* Desktop: keep the about block and the two studio cards within one screen */
+@media (min-width:901px){
+  .abt{align-items:stretch}
+  .abt .ph{aspect-ratio:auto;height:clamp(420px,72vh,720px)}
+  .abt>div:last-child{justify-content:flex-start;gap:clamp(28px,4vh,48px)}
+  .abt .duo{margin-top:auto}
+  .side .ph{aspect-ratio:auto;height:clamp(280px,42vh,520px)}
+  .side p{max-width:58ch}
+  #studios .sh{margin-bottom:clamp(28px,4vh,48px)}
+  .side{gap:18px}
+}
