@@ -73,13 +73,13 @@ const LNAME={en:'English',fr:'Français',es:'Español'};
 /* ---------- audio ---------- */
 const aud=(()=>{try{if(parent!==window&&parent.SM_SHELL)return parent.document.getElementById('aud')}catch(_){}return $('#aud')})(),pl=$('#play');
 const wp=$('#wp');
-const setPlay=()=>{const on=!aud.paused,t=T(on?'Pause the session':'Play the session');pl.classList.toggle('on',on);pl.setAttribute('aria-pressed',String(on));if(wp){wp.classList.toggle('on',on);wp.setAttribute('aria-label',t);$('#wpl').textContent=t}$('#plb').textContent=t};
-const toggle=()=>{if(aud.paused){const p=aud.play();if(p&&p.catch)p.catch(()=>{$('#plb').textContent=T('Audio unavailable');if(wp)$('#wpl').textContent=T('Audio unavailable')})}else aud.pause()};
+const setPlay=()=>{const on=!aud.paused&&!aud.muted,t=T(on?'Pause the session':'Play the session');pl.classList.toggle('on',on);pl.setAttribute('aria-pressed',String(on));if(wp){wp.classList.toggle('on',on);wp.setAttribute('aria-label',t);$('#wpl').textContent=t}$('#plb').textContent=t};
+const toggle=()=>{if(aud.paused||aud.muted){aud.muted=false;aud.volume=1;if(!aud.paused)return;const p=aud.play();if(p&&p.catch)p.catch(()=>{$('#plb').textContent=T('Audio unavailable');if(wp)$('#wpl').textContent=T('Audio unavailable')})}else aud.pause()};
 pl.addEventListener('click',toggle);if(wp)wp.addEventListener('click',toggle);
 /* the floating player appears once the hero's own player has scrolled away */
 addEventListener('scroll',()=>{const h=$('#hframe');if(!h){pl.classList.remove('away');return}const r=h.getBoundingClientRect();pl.classList.toggle('away',r.bottom>innerHeight*.35)},{passive:true});
-aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);if(!aud.paused)setPlay();
-if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('play',setPlay);aud.removeEventListener('pause',setPlay)});
+aud.addEventListener('play',setPlay);aud.addEventListener('pause',setPlay);aud.addEventListener('volumechange',setPlay);if(!aud.paused)setPlay();
+if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('play',setPlay);aud.removeEventListener('pause',setPlay);aud.removeEventListener('volumechange',setPlay)});
 
 /* ---------- colour picker: accent and background, remembered on this device ---------- */
 {
@@ -330,7 +330,7 @@ const smSfx=()=>{
     letters(){const t=now();[69,71,73,76,78,81,83,85].forEach((m,i)=>osc('triangle',N(m),t+i*.03,.14,.045,{send:.4}))},
     impact(k){const t=now();if(!k){kick(t,1);[57,64,69,73,76,83].forEach(m=>osc('triangle',N(m),t,1.4,.07,{send:.6}));if(p2)p2.stop(1.2);p3=pad([45,52,57,61,64],.018,.6)}
       osc('sine',N(88),t,.28,.16*Math.pow(.45,k),{send:.4})},
-    out(){const t=now();noise(t,.6,.09,{f:3000,f2:300,q:1.5,a:.05});out.gain.setValueAtTime(.7,t+.4);out.gain.linearRampToValueAtTime(.0001,t+3);if(p3)p3.stop(3);setTimeout(()=>ac.close(),3500)},
+    out(quick){const t=now(),e=quick?.7:3;noise(t,.6,.09,{f:3000,f2:300,q:1.5,a:.05});out.gain.setValueAtTime(.7,t+(quick?.1:.4));out.gain.linearRampToValueAtTime(.0001,t+e);if(p3)p3.stop(e);setTimeout(()=>ac.close(),e*1000+500)},
     stop(){const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(.0001,t+.35);setTimeout(()=>ac.close(),600)}};
   return S};
 /* ---------- home intro: kinetic type, once per visit, skippable ---------- */
@@ -341,7 +341,13 @@ const smIntro=(ld,tl)=>{
   const SK=[' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'];const blkK=e=>{if(SK.includes(e.key)&&!(e.target.closest&&e.target.closest('button')))blk(e)};
   const lockI=on=>{document.documentElement.classList.toggle('ilock',on);if(lenis){on?lenis.stop():lenis.start()}
     const m=on?'addEventListener':'removeEventListener';window[m]('wheel',blk,{capture:true,passive:false});window[m]('touchmove',blk,{capture:true,passive:false});window[m]('keydown',blkK,{capture:true})};
-  const done=()=>{try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}lockI(false);ld.remove()};
+  /* the site track rides in on the same Enter tap: it starts muted inside the tap (so phones allow it),
+     already buffered, and it starts from the top on the very frame the intro ends and the site is revealed.
+     The score's last chord is cut to fit inside the reveal, so the two never play on top of each other */
+  let mus=false;
+  const music=()=>{if(!mus||!aud.muted)return;mus=false;try{aud.currentTime=0}catch(_){}aud.volume=1;aud.muted=false;
+    if(aud.paused){const p=aud.play();if(p&&p.catch)p.catch(()=>{})}};
+  const done=()=>{music();try{if(!document.documentElement.classList.contains('lk'))sessionStorage.setItem('sm-intro','1')}catch(_){}lockI(false);ld.remove()};
   let snd=null,playing=false;const cues=[],cue=(at,f)=>cues.push([at,f]);let nl=0;
   const it=gsap.timeline({onComplete:done});
   const dot=q('.idot'),R=el=>{const a=el.getBoundingClientRect(),b=ld.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
@@ -416,7 +422,7 @@ const smIntro=(ld,tl)=>{
   cue('brand',()=>snd.brand());cue('pop',()=>snd.pop());cue('whirl',()=>snd.whirl());
   cue('gather',()=>snd.gather(.55));cue('pulse',()=>snd.pulse());cue('burst',()=>snd.burst());cue('count',()=>snd.count());
   cue('wipe',()=>snd.wipe(.42));cue('hit',()=>snd.hit());cue('letters',()=>snd.letters());
-  [.364,.727,.909,.955].forEach((f,k)=>cue('drop+='+(.7*f).toFixed(3),()=>snd.impact(k)));cue('out',()=>snd.out());
+  [.364,.727,.909,.955].forEach((f,k)=>cue('drop+='+(.7*f).toFixed(3),()=>snd.impact(k)));cue('out',()=>snd.out(mus));
   cues.forEach(([at,f])=>it.call(()=>{if(snd)try{f()}catch(_){}},null,at));
   const skip=q('.iskip');
   const go=()=>{if(!playing)return;const end=it.duration()-.8;if(tl.time()<end){if(snd){snd.stop();snd=null}tl.seek(end);const p=R(q('.is5 .isq'));gsap.set(dot,{x:p.x,y:p.y,width:p.w,height:p.h,scale:1,rotation:0,opacity:1})}};
@@ -427,7 +433,8 @@ const smIntro=(ld,tl)=>{
   /* the entrance: the square already beats at the end of the line; pressing play sends it off and the intro begins */
   const ent=q('.ienter');
   const start=(e,withSound)=>{e.stopPropagation();if(playing||ent.dataset.go)return;ent.dataset.go='1';
-    if(withSound){try{snd=smSfx();if(snd&&snd.ac.resume)snd.ac.resume();snd&&snd.arm()}catch(_){snd=null}}
+    if(withSound){try{snd=smSfx();if(snd&&snd.ac.resume)snd.ac.resume();snd&&snd.arm()}catch(_){snd=null}
+      if(aud.paused)try{aud.muted=true;const p=aud.play();mus=true;if(p&&p.catch)p.catch(()=>{mus=false;aud.muted=false})}catch(_){aud.muted=false}}
     const sq=q('.ibeat');sq.style.animation='none';
     gsap.timeline({onComplete:()=>{ld.classList.remove('ask');playing=true;tl.play()}})
       .to(sq,{scaleX:1.4,scaleY:.6,duration:.1,ease:'power2.out'})
