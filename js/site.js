@@ -83,7 +83,7 @@ if(aud!==$('#aud'))addEventListener('pagehide',()=>{aud.removeEventListener('pla
 
 /* ---------- colour picker: accent and background, remembered on this device ---------- */
 {
-  /* Tropic Tonalities: Majorelle stays first as the house colour, then the seven tropic brights */
+  /* Tropic Tonalities palette: Majorelle stays first as the house colour, then the seven tropic brights */
   const ACC=[['Majorelle','#2840d8'],['Iris Orchid','#a767a5'],['Capri','#44bbca'],['Kiwi Colada','#bcca25'],['Sunny Lime','#dfef87'],['Bright Marigold','#ff8d00'],['Paradise Pink','#e4445e'],['Blazing Yellow','#fee715']];
   /* backgrounds: [name, light, dark], each a soft wash of one tropic colour */
   const GRD=[['White','#ffffff','#0e0d0c'],['Cloud Dancer','#f0eee9','#131210'],['Capri mist','#ecf7f9','#0b1719'],['Kiwi haze','#f5f8e4','#121509'],['Lime cream','#f9fce8','#13160b'],['Orchid blush','#f6eef6','#161016'],['Marigold sand','#fff4e6','#1a1209'],['Pink shell','#fdeef0','#1a0e10']];
