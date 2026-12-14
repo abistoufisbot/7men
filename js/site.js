@@ -248,8 +248,8 @@ if($('#rail')){const r=$('#rail'),pg=$('#prog');
   }
 }
 
-/* ---------- quote form ---------- */
-{
+/* ---------- quote form (not on every page, e.g. the 404) ---------- */
+if($('#bk')){
   const f=$('#bk'),err=$('#err'),done=$('#done'),fend=$('#fend');
   const has=k=>!!f.querySelector(`input[name="need"][value="${k}"]:checked`);
   const r=n=>{const e=f.querySelector(`input[name="${n}"]:checked`);return e?e.value:''};
