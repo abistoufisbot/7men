@@ -5,31 +5,224 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Page not found | SEVENMEN Studio</title>
 <meta name="description" content="The page may have moved. Start again from the home page.">
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SEVENMEN Studio">
 <meta property="og:title" content="Page not found | SEVENMEN Studio">
-<meta property="og:description" content="The page may have moved. Start again from the home page.">
-<meta property="og:url" content="https://sevenmenstudio.com/">
 <meta property="og:image" content="https://sevenmenstudio.com/img/wide.webp">
-<meta property="og:locale" content="en_GB">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=20261212l">
+<link rel="stylesheet" href="/css/site.css?v=20261214a">
 <meta name="robots" content="noindex, nofollow">
-<script>try{if(localStorage.getItem('sm-pin')!=='1340903671')document.documentElement.classList.add('lk')}catch(e){document.documentElement.classList.add('lk')}</script>
+<script>try{if(localStorage.getItem('sm-pin')!=='1340903671')document.documentElement.classList.add('lk')}catch(e){document.documentElement.classList.add('lk')};try{if(sessionStorage.getItem('sm-pt')!==null&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('ptin')}catch(e){}try{var c=JSON.parse(localStorage.getItem('sm-colours')||'null');if(c&&c.m==='dark')document.documentElement.dataset.mode='dark'}catch(e){}</script>
 <style>#pin{display:none}html.lk,html.lk body{overflow:hidden!important}html.lk body>*:not(#pin){display:none!important}html.lk #pin{display:grid;place-items:center;position:fixed;inset:0;z-index:99999;background:#fff;color:#141414;font:17px/1.5 Archivo,system-ui,sans-serif;padding:24px}#pin form{display:grid;gap:14px;width:min(100%,340px);text-align:center}#pin b{font-size:28px;letter-spacing:-.02em;font-weight:600}#pin input{font:inherit;font-size:22px;text-align:center;letter-spacing:.3em;padding:12px;border:1px solid #d8d3cc;border-radius:14px}#pin button{font:inherit;font-weight:600;padding:13px;border:0;border-radius:999px;background:#141414;color:#fff;cursor:pointer}#pin small{color:#c62828;min-height:1.5em}</style>
 </head>
 <body class="no-js">
 <div id="pin"><form id="pinf"><b>SEVENMEN</b><span>This site is not public yet.<br>Enter the PIN to see it.</span><input id="pini" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN"><button type="submit">Open</button><small id="pine" role="alert"></small></form></div>
 <script>document.getElementById('pinf').addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('pini').value.trim(),h=0x811c9dc5;for(var b of new TextEncoder().encode(v)){h=Math.imul(h^b,0x01000193)>>>0}if(h===1340903671){try{localStorage.setItem('sm-pin',String(h))}catch(_){}location.reload()}else{document.getElementById('pine').textContent='Wrong PIN'}})</script>
-<header id="hd"><div class="bar"><i class="sp" id="sp" aria-hidden="true"></i><a class="logo" href="/">SEVENMEN</a></div></header>
+<div aria-hidden="true" class="pt" id="pt"><p id="ptl">SEVENMEN</p></div><script>try{var l=sessionStorage.getItem('sm-pt');if(l!==null)document.getElementById('ptl').textContent=l}catch(e){}</script>
+<div aria-label="Photo viewer" aria-modal="true" class="lb" hidden="" id="lb" role="dialog">
+<div class="lbw" id="lbw"><img alt="" id="lbi"/></div>
+<div class="lbb"><p class="lbc"><b id="lbt"></b> <span id="lbs"></span></p><p class="lbn" id="lbn"></p>
+<div class="lbk"><button aria-label="Previous photo" id="lbp" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"></path></svg></button><button aria-label="Close" id="lbx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button><button aria-label="Next photo" id="lbnx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button></div></div>
+</div>
+<div class="cur" id="cur"><span id="curl">View</span></div>
+<header id="hd">
+<div class="bar">
+<i aria-hidden="true" class="sp" id="sp"></i><a class="logo" href="/">SEVENMEN</a>
+<nav aria-label="Main" class="nav">
+<a href="/studios/">Studios</a><a href="/services/">Services</a><a href="/residence/">Residence</a><a href="/founder/">Founder</a><a href="/visit/">Visit</a>
+</nav>
+<div aria-label="Language" class="lng" role="group"><i aria-hidden="true" class="lpi" id="lpi"></i><a href="/" hreflang="en" lang="en" aria-current="page" title="English">EN</a><a href="/fr/" hreflang="fr" lang="fr" title="Français">FR</a><a href="/es/" hreflang="es" lang="es" title="Español">ES</a></div>
+<button aria-label="Switch to dark mode" aria-pressed="false" class="md" id="md" type="button"><svg class="su" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><circle cx="10" cy="10" r="3.6"></circle><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"></path></svg><svg class="mo" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"></path></svg></button>
+<a class="btn" href="/visit/#book">Request a quote <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a>
+<button aria-controls="menu" aria-expanded="false" aria-label="Open menu" class="mb" id="mb" type="button"><span></span><span></span></button>
+</div>
+</header>
+<nav aria-label="Menu" class="gut" id="menu">
+<ol class="mnl"><li style="--i:0"><a class="m" href="/studios/"><span class="mt">Studios</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:1"><a class="m" href="/services/"><span class="mt">Services</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:2"><a class="m" href="/residence/"><span class="mt">Residence</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:3"><a class="m" href="/founder/"><span class="mt">Founder</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:4"><a class="m" href="/visit/"><span class="mt">Visit</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li></ol>
+<div class="mi" style="--i:5"><a class="btn bl" href="/visit/#book">Request a quote <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a><a class="btn ol" href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+<div class="mcard" style="--i:6"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/><div><b>SEVENMEN Studio</b><small>Douar Rha, Sidi Bouzguia, Sidi Abdellah Ghiat, Marrakech</small><p><a href="tel:+212661602604">+212 661-602604</a></p><small>Quotes answered within</small> <b class="mr">24 hours</b></div></div>
+</nav>
+<button aria-pressed="false" class="play" data-cur="Play" id="play" type="button">
+<span class="pb"><svg class="ic" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"></path></svg><svg class="ip" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg></span>
+<span class="pl"><small>Made at SEVENMEN</small><b id="plb">Play the session</b></span>
+<span aria-hidden="true" class="eqb"><i></i><i></i><i></i><i></i></span>
+</button>
+<div class="cp" id="cp">
+<div aria-label="Colour picker" class="cpp" hidden="" id="cpp" role="dialog">
+<div><h3>Try a colour</h3><p>Preview the site in another accent and background. Only you see it.</p></div>
+<div><p style="margin-bottom:8px">Mode</p><div class="mdrow" id="mdrow"><button data-m="light" type="button">Light</button><button data-m="dark" type="button">Dark</button></div></div>
+<div><p style="margin-bottom:8px">Accent</p><div class="sws" id="swa"></div></div>
+<div class="cprow"><label>Custom <input id="cpc" type="color" value="#2840d8"/></label><button id="cpr" type="button">Reset</button><button id="cpy2" type="button">Copy colours</button></div>
+<div><p style="margin-bottom:8px">Background</p><div class="sws" id="swg"></div></div>
+<p aria-live="polite" class="cpn" id="cpn"></p>
+</div>
+<button aria-controls="cpp" aria-expanded="false" aria-label="Try a colour" class="cpb" data-cur="Colour" id="cpb" type="button"><i></i></button>
+</div>
+<audio id="aud" loop="" preload="none" src="/audio/desert-moonlight.mp3"></audio>
+
 <main>
-<section id="top" class="gut phd nf" data-bg="var(--bg)">
-  <h1>This page does not exist</h1>
-  <div class="pi"><p>The page may have moved. Start again from the home page.</p><div class="bts"><a class="btn bl" href="/">Home <span class="ar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a><a class="btn ol" href="/fr/">Français</a><a class="btn ol" href="/es/">Español</a></div></div>
+<section class="gut phd nf" data-bg="var(--bg)" id="top">
+<h1>This page does not exist</h1>
+<div class="pi"><p>The link may be old, or the page has moved. Start again from the home page, or pick up from one of these.</p><div class="bts"><a class="btn bl" href="/">Home <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="/visit/#book">Request a quote</a></div></div>
 </section>
+<section class="gut sec nfl"><div class="cards3"><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/studioa2.webp"/></div><div class="tx"><h3>Studios</h3><p>Studio A for tracking, mixing and mastering. Studio B for writing and production.</p><a class="btn" href="/studios/">See the studios <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/pool.webp"/></div><div class="tx"><h3>Residence</h3><p>Suites, a pool and a rooftop terrace, a few steps from the studios.</p><a class="btn" href="/residence/">See the residence <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/></div><div class="tx"><h3>Visit</h3><p>Find us about 20 km from Marrakech, or call and write to us.</p><a class="btn" href="/visit/">Plan your visit <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article></div></section>
 </main>
+<div class="fin" id="fin">
+<section class="gut" id="end">
+<div class="endt"><h2><a href="/visit/#book">Let’s make your next record</a></h2><a class="btn wh" href="/visit/#book">Request a quote <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div>
+</section>
+<footer class="gut">
+<div class="fg">
+<div><p>Explore</p><a href="/studios/">Studios</a><a href="/services/">Services</a><a href="/residence/">Residence</a><a href="/founder/">Founder</a><a href="/visit/">Visit</a></div>
+<div><p>Book</p><a href="/visit/#book">Request a quote</a><a href="/visit/#faq">Before you book</a><a href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a></div>
+<div><p>Contact</p><a href="tel:+212661602604">+212 661-602604</a><a href="mailto:Sevenmenstudio@gmail.com">Sevenmenstudio@gmail.com</a><a href="https://www.google.com/maps/place/SEVENMENSTUDIO/@31.4876346,-7.8956545,21z/data=!4m6!3m5!1s0xdaffbacd35a6b89:0x42c5600005c61351!8m2!3d31.4876213!4d-7.8956418!16s%2Fg%2F11hzbvk868?entry=ttu&amp;g_ep=EgoyMDI2MTIwOC4wIKXMDSoASAFQAw%3D%3D" rel="noopener" target="_blank">Google Maps</a></div>
+<div><p>Follow</p><a href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+</div>
+<p aria-hidden="true" class="big" id="big">SEVENMEN</p>
+<div class="legal"><span>© 2026 SEVENMEN Studio, Marrakech</span><span>Photos: SEVENMEN Studio</span></div>
+</footer>
+</div>
+<template id="nf-fr"><div aria-hidden="true" class="pt" id="pt"><p id="ptl">SEVENMEN</p></div><script>try{var l=sessionStorage.getItem('sm-pt');if(l!==null)document.getElementById('ptl').textContent=l}catch(e){}</script>
+<div aria-label="Visionneuse de photos" aria-modal="true" class="lb" hidden="" id="lb" role="dialog">
+<div class="lbw" id="lbw"><img alt="" id="lbi"/></div>
+<div class="lbb"><p class="lbc"><b id="lbt"></b> <span id="lbs"></span></p><p class="lbn" id="lbn"></p>
+<div class="lbk"><button aria-label="Photo précédente" id="lbp" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"></path></svg></button><button aria-label="Fermer" id="lbx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button><button aria-label="Photo suivante" id="lbnx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button></div></div>
+</div>
+<div class="cur" id="cur"><span id="curl">Voir</span></div>
+<header id="hd">
+<div class="bar">
+<i aria-hidden="true" class="sp" id="sp"></i><a class="logo" href="/fr/">SEVENMEN</a>
+<nav aria-label="Principal" class="nav">
+<a href="/fr/studios/">Studios</a><a href="/fr/services/">Services</a><a href="/fr/residence/">Résidence</a><a href="/fr/fondateur/">Fondateur</a><a href="/fr/contact/">Venir</a>
+</nav>
+<div aria-label="Langue" class="lng" role="group"><i aria-hidden="true" class="lpi" id="lpi"></i><a href="/" hreflang="en" lang="en" title="English">EN</a><a href="/fr/" hreflang="fr" lang="fr" aria-current="page" title="Français">FR</a><a href="/es/" hreflang="es" lang="es" title="Español">ES</a></div>
+<button aria-label="Passer en mode sombre" aria-pressed="false" class="md" id="md" type="button"><svg class="su" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><circle cx="10" cy="10" r="3.6"></circle><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"></path></svg><svg class="mo" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"></path></svg></button>
+<a class="btn" href="/fr/contact/#book">Demander un devis <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a>
+<button aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu" class="mb" id="mb" type="button"><span></span><span></span></button>
+</div>
+</header>
+<nav aria-label="Menu" class="gut" id="menu">
+<ol class="mnl"><li style="--i:0"><a class="m" href="/fr/studios/"><span class="mt">Studios</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:1"><a class="m" href="/fr/services/"><span class="mt">Services</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:2"><a class="m" href="/fr/residence/"><span class="mt">Résidence</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:3"><a class="m" href="/fr/fondateur/"><span class="mt">Fondateur</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:4"><a class="m" href="/fr/contact/"><span class="mt">Venir</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li></ol>
+<div class="mi" style="--i:5"><a class="btn bl" href="/fr/contact/#book">Demander un devis <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a><a class="btn ol" href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+<div class="mcard" style="--i:6"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/><div><b>SEVENMEN Studio</b><small>Douar Rha, Sidi Bouzguia, Sidi Abdellah Ghiat, Marrakech</small><p><a href="tel:+212661602604">+212 661-602604</a></p><small>Devis envoyés sous</small> <b class="mr">24 heures</b></div></div>
+</nav>
+<button aria-pressed="false" class="play" data-cur="Lecture" id="play" type="button">
+<span class="pb"><svg class="ic" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"></path></svg><svg class="ip" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg></span>
+<span class="pl"><small>Créé chez SEVENMEN</small><b id="plb">Lancer la session</b></span>
+<span aria-hidden="true" class="eqb"><i></i><i></i><i></i><i></i></span>
+</button>
+<div class="cp" id="cp">
+<div aria-label="Sélecteur de couleur" class="cpp" hidden="" id="cpp" role="dialog">
+<div><h3>Essayer une couleur</h3><p>Prévisualisez le site avec une autre couleur et un autre fond. Vous seul le voyez.</p></div>
+<div><p style="margin-bottom:8px">Mode</p><div class="mdrow" id="mdrow"><button data-m="light" type="button">Clair</button><button data-m="dark" type="button">Sombre</button></div></div>
+<div><p style="margin-bottom:8px">Couleur</p><div class="sws" id="swa"></div></div>
+<div class="cprow"><label>Personnalisée <input id="cpc" type="color" value="#2840d8"/></label><button id="cpr" type="button">Réinitialiser</button><button id="cpy2" type="button">Copier les couleurs</button></div>
+<div><p style="margin-bottom:8px">Fond</p><div class="sws" id="swg"></div></div>
+<p aria-live="polite" class="cpn" id="cpn"></p>
+</div>
+<button aria-controls="cpp" aria-expanded="false" aria-label="Essayer une couleur" class="cpb" data-cur="Couleur" id="cpb" type="button"><i></i></button>
+</div>
+<audio id="aud" loop="" preload="none" src="/audio/desert-moonlight.mp3"></audio>
+
+<main>
+<section class="gut phd nf" data-bg="var(--bg)" id="top">
+<h1>Cette page n’existe pas</h1>
+<div class="pi"><p>Le lien est peut-être ancien, ou la page a changé d’adresse. Repartez de l’accueil, ou reprenez par l’une de ces pages.</p><div class="bts"><a class="btn bl" href="/fr/">Accueil <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="/fr/contact/#book">Demander un devis</a></div></div>
+</section>
+<section class="gut sec nfl"><div class="cards3"><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/studioa2.webp"/></div><div class="tx"><h3>Studios</h3><p>Le Studio A pour l’enregistrement, le mixage et le mastering. Le Studio B pour l’écriture et la production.</p><a class="btn" href="/fr/studios/">Voir les studios <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/pool.webp"/></div><div class="tx"><h3>Résidence</h3><p>Des suites, une piscine et une terrasse sur le toit, à quelques pas des studios.</p><a class="btn" href="/fr/residence/">Voir la résidence <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/></div><div class="tx"><h3>Venir</h3><p>Retrouvez-nous à environ 20 km de Marrakech, ou appelez-nous et écrivez-nous.</p><a class="btn" href="/fr/contact/">Préparer votre venue <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article></div></section>
+</main>
+<div class="fin" id="fin">
+<section class="gut" id="end">
+<div class="endt"><h2><a href="/fr/contact/#book">Faisons votre prochain disque</a></h2><a class="btn wh" href="/fr/contact/#book">Demander un devis <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div>
+</section>
+<footer class="gut">
+<div class="fg">
+<div><p>Explorer</p><a href="/fr/studios/">Studios</a><a href="/fr/services/">Services</a><a href="/fr/residence/">Résidence</a><a href="/fr/fondateur/">Fondateur</a><a href="/fr/contact/">Venir</a></div>
+<div><p>Réserver</p><a href="/fr/contact/#book">Demander un devis</a><a href="/fr/contact/#faq">Avant de réserver</a><a href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a></div>
+<div><p>Contact</p><a href="tel:+212661602604">+212 661-602604</a><a href="mailto:Sevenmenstudio@gmail.com">Sevenmenstudio@gmail.com</a><a href="https://www.google.com/maps/place/SEVENMENSTUDIO/@31.4876346,-7.8956545,21z/data=!4m6!3m5!1s0xdaffbacd35a6b89:0x42c5600005c61351!8m2!3d31.4876213!4d-7.8956418!16s%2Fg%2F11hzbvk868?entry=ttu&amp;g_ep=EgoyMDI2MTIwOC4wIKXMDSoASAFQAw%3D%3D" rel="noopener" target="_blank">Google Maps</a></div>
+<div><p>Suivre</p><a href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+</div>
+<p aria-hidden="true" class="big" id="big">SEVENMEN</p>
+<div class="legal"><span>© 2026 SEVENMEN Studio, Marrakech</span><span>Photos : SEVENMEN Studio</span></div>
+</footer>
+</div></template>
+<template id="nf-es"><div aria-hidden="true" class="pt" id="pt"><p id="ptl">SEVENMEN</p></div><script>try{var l=sessionStorage.getItem('sm-pt');if(l!==null)document.getElementById('ptl').textContent=l}catch(e){}</script>
+<div aria-label="Visor de fotos" aria-modal="true" class="lb" hidden="" id="lb" role="dialog">
+<div class="lbw" id="lbw"><img alt="" id="lbi"/></div>
+<div class="lbb"><p class="lbc"><b id="lbt"></b> <span id="lbs"></span></p><p class="lbn" id="lbn"></p>
+<div class="lbk"><button aria-label="Foto anterior" id="lbp" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"></path></svg></button><button aria-label="Cerrar" id="lbx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button><button aria-label="Foto siguiente" id="lbnx" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button></div></div>
+</div>
+<div class="cur" id="cur"><span id="curl">Ver</span></div>
+<header id="hd">
+<div class="bar">
+<i aria-hidden="true" class="sp" id="sp"></i><a class="logo" href="/es/">SEVENMEN</a>
+<nav aria-label="Principal" class="nav">
+<a href="/es/estudios/">Estudios</a><a href="/es/servicios/">Servicios</a><a href="/es/residencia/">Residencia</a><a href="/es/fundador/">Fundador</a><a href="/es/contacto/">Visítanos</a>
+</nav>
+<div aria-label="Idioma" class="lng" role="group"><i aria-hidden="true" class="lpi" id="lpi"></i><a href="/" hreflang="en" lang="en" title="English">EN</a><a href="/fr/" hreflang="fr" lang="fr" title="Français">FR</a><a href="/es/" hreflang="es" lang="es" aria-current="page" title="Español">ES</a></div>
+<button aria-label="Cambiar a modo oscuro" aria-pressed="false" class="md" id="md" type="button"><svg class="su" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><circle cx="10" cy="10" r="3.6"></circle><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"></path></svg><svg class="mo" fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 20 20"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"></path></svg></button>
+<a class="btn" href="/es/contacto/#book">Pedir presupuesto <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a>
+<button aria-controls="menu" aria-expanded="false" aria-label="Abrir menú" class="mb" id="mb" type="button"><span></span><span></span></button>
+</div>
+</header>
+<nav aria-label="Menú" class="gut" id="menu">
+<ol class="mnl"><li style="--i:0"><a class="m" href="/es/estudios/"><span class="mt">Estudios</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:1"><a class="m" href="/es/servicios/"><span class="mt">Servicios</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:2"><a class="m" href="/es/residencia/"><span class="mt">Residencia</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:3"><a class="m" href="/es/fundador/"><span class="mt">Fundador</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li><li style="--i:4"><a class="m" href="/es/contacto/"><span class="mt">Visítanos</span><span class="ma"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></li></ol>
+<div class="mi" style="--i:5"><a class="btn bl" href="/es/contacto/#book">Pedir presupuesto <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a><a class="btn ol" href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+<div class="mcard" style="--i:6"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/><div><b>SEVENMEN Studio</b><small>Douar Rha, Sidi Bouzguia, Sidi Abdellah Ghiat, Marrakech</small><p><a href="tel:+212661602604">+212 661-602604</a></p><small>Presupuestos en menos de</small> <b class="mr">24 horas</b></div></div>
+</nav>
+<button aria-pressed="false" class="play" data-cur="Reproducir" id="play" type="button">
+<span class="pb"><svg class="ic" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"></path></svg><svg class="ip" fill="currentColor" viewbox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg></span>
+<span class="pl"><small>Hecho en SEVENMEN</small><b id="plb">Escuchar la sesión</b></span>
+<span aria-hidden="true" class="eqb"><i></i><i></i><i></i><i></i></span>
+</button>
+<div class="cp" id="cp">
+<div aria-label="Selector de color" class="cpp" hidden="" id="cpp" role="dialog">
+<div><h3>Probar un color</h3><p>Previsualiza el sitio con otro color y otro fondo. Solo tú lo ves.</p></div>
+<div><p style="margin-bottom:8px">Modo</p><div class="mdrow" id="mdrow"><button data-m="light" type="button">Claro</button><button data-m="dark" type="button">Oscuro</button></div></div>
+<div><p style="margin-bottom:8px">Color</p><div class="sws" id="swa"></div></div>
+<div class="cprow"><label>Personalizado <input id="cpc" type="color" value="#2840d8"/></label><button id="cpr" type="button">Restablecer</button><button id="cpy2" type="button">Copiar colores</button></div>
+<div><p style="margin-bottom:8px">Fondo</p><div class="sws" id="swg"></div></div>
+<p aria-live="polite" class="cpn" id="cpn"></p>
+</div>
+<button aria-controls="cpp" aria-expanded="false" aria-label="Probar un color" class="cpb" data-cur="Color" id="cpb" type="button"><i></i></button>
+</div>
+<audio id="aud" loop="" preload="none" src="/audio/desert-moonlight.mp3"></audio>
+
+<main>
+<section class="gut phd nf" data-bg="var(--bg)" id="top">
+<h1>Esta página no existe</h1>
+<div class="pi"><p>Puede que el enlace sea antiguo o que la página haya cambiado de dirección. Vuelve al inicio o sigue por una de estas páginas.</p><div class="bts"><a class="btn bl" href="/es/">Inicio <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a><a class="btn ol" href="/es/contacto/#book">Pedir presupuesto</a></div></div>
+</section>
+<section class="gut sec nfl"><div class="cards3"><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/studioa2.webp"/></div><div class="tx"><h3>Estudios</h3><p>El Studio A para grabación, mezcla y mastering. El Studio B para composición y producción.</p><a class="btn" href="/es/estudios/">Ver los estudios <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/pool.webp"/></div><div class="tx"><h3>Residencia</h3><p>Suites, una piscina y una terraza en la azotea, a pocos pasos de los estudios.</p><a class="btn" href="/es/residencia/">Ver la residencia <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article><article><div class="im"><img alt="" decoding="async" loading="lazy" src="/img/v/garden-lounge.webp"/></div><div class="tx"><h3>Visítanos</h3><p>Encuéntranos a unos 20 km de Marrakech, o llámanos y escríbenos.</p><a class="btn" href="/es/contacto/">Planificar tu visita <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div></article></div></section>
+</main>
+<div class="fin" id="fin">
+<section class="gut" id="end">
+<div class="endt"><h2><a href="/es/contacto/#book">Hagamos tu próximo disco</a></h2><a class="btn wh" href="/es/contacto/#book">Pedir presupuesto <span class="ar"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span></a></div>
+</section>
+<footer class="gut">
+<div class="fg">
+<div><p>Explorar</p><a href="/es/estudios/">Estudios</a><a href="/es/servicios/">Servicios</a><a href="/es/residencia/">Residencia</a><a href="/es/fundador/">Fundador</a><a href="/es/contacto/">Visítanos</a></div>
+<div><p>Reservar</p><a href="/es/contacto/#book">Pedir presupuesto</a><a href="/es/contacto/#faq">Antes de reservar</a><a href="https://wa.me/212661602604" rel="noopener" target="_blank">WhatsApp</a></div>
+<div><p>Contacto</p><a href="tel:+212661602604">+212 661-602604</a><a href="mailto:Sevenmenstudio@gmail.com">Sevenmenstudio@gmail.com</a><a href="https://www.google.com/maps/place/SEVENMENSTUDIO/@31.4876346,-7.8956545,21z/data=!4m6!3m5!1s0xdaffbacd35a6b89:0x42c5600005c61351!8m2!3d31.4876213!4d-7.8956418!16s%2Fg%2F11hzbvk868?entry=ttu&amp;g_ep=EgoyMDI2MTIwOC4wIKXMDSoASAFQAw%3D%3D" rel="noopener" target="_blank">Google Maps</a></div>
+<div><p>Síguenos</p><a href="https://www.instagram.com/sevenmenstudio/" rel="noopener" target="_blank">Instagram</a></div>
+</div>
+<p aria-hidden="true" class="big" id="big">SEVENMEN</p>
+<div class="legal"><span>© 2026 SEVENMEN Studio, Marrakech</span><span>Fotos: SEVENMEN Studio</span></div>
+</footer>
+</div></template>
+<script>/* 404: GitHub Pages serves this page at any missing URL, so show it in the language of that URL */
+(function(){var m=location.pathname.match(/^\/(fr|es)(\/|$)/);if(!m)return;var l=m[1],t=document.getElementById('nf-'+l);if(!t)return;
+var T={fr:"Page introuvable | SEVENMEN Studio",es:"P\u00e1gina no encontrada | SEVENMEN Studio"};
+[].slice.call(document.body.children).forEach(function(e){if(e.id!=='pin'&&e.tagName!=='SCRIPT'&&e.tagName!=='TEMPLATE')e.remove()});
+document.body.insertBefore(t.content.cloneNode(true),document.getElementById('nf-fr'));
+document.documentElement.lang=l;document.title=T[l];})();
+</script>
+<script src="/lang.js"></script>
+<script src="/lib/gsap.min.js"></script>
+<script src="/lib/ScrollTrigger.min.js"></script>
+<script src="/lib/lenis.min.js"></script>
+<script src="/js/site.js?v=20261214a"></script>
 </body>
 </html>

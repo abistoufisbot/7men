@@ -533,7 +533,8 @@ main,.fin{transition:opacity .25s}
 .cards3 h3{font-variation-settings:"wdth" 115;font-weight:500;font-size:clamp(24px,2vw,30px);letter-spacing:-.02em;line-height:1.1}
 .cards3 p{color:var(--mute);flex:1}
 .cards3 .btn{align-self:start}
-.nf{min-height:60vh}
+.nf .pi{grid-template-columns:minmax(0,1fr);justify-items:start}
+.nfl{padding-top:clamp(40px,5vw,72px)}
 /* mobile menu: full height, links from the top, nothing floating over it */
 #menu{justify-content:flex-start;bottom:auto;height:100vh;height:100lvh;overflow-y:auto;padding-top:calc(112px + env(safe-area-inset-top,0px))}
 #menu{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
