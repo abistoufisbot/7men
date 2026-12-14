@@ -129,17 +129,44 @@ const menu=$('#menu'),mb=$('#mb');
 let mLock=false,mY=0;const lockScroll=on=>{if(on===mLock)return;mLock=on;const b=document.body.style;if(on){mY=scrollY;Object.assign(b,{position:'fixed',top:-mY+'px',left:'0',right:'0',width:'100%'})}else{Object.assign(b,{position:'',top:'',left:'',right:'',width:''});scrollTo(0,mY);if(lenis)lenis.scrollTo(mY,{immediate:true,force:true})}};const setMenu=on=>{menu.classList.toggle('on',on);document.documentElement.classList.toggle('mopen',on);if(on)$('#hd').classList.remove('hide');mb.setAttribute('aria-expanded',String(on));mb.setAttribute('aria-label',T(on?'Close menu':'Open menu'));if(lenis)on?lenis.stop():lenis.start();lockScroll(on)};
 mb.addEventListener('click',()=>setMenu(!menu.classList.contains('on')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on'))setMenu(false)});
-/* page transition: a dark curtain sweeps up, names where you're going, and lifts on the new section */
+/* page transition: a dark curtain pours down from the top, names where you're going, and drains off the bottom */
 const pt=$('#pt'),ptl=$('#ptl');let busy=false;
+/* liquid edge: each edge of the curtain is a row of damped springs (stepped at 120 Hz),
+   pushed by the curtain's own speed and acceleration, so it bellies, lags and sloshes as it moves.
+   GSAP tweens lq.p (0 above the screen, 1 covering it, 2 gone below); the tick draws it as a clip-path. */
+const lq=(()=>{
+  const N=36,DT=1/120,K=70,C=210,D=10.5,AMT=1.8;
+  const mk=()=>({x:new Float32Array(N),v:new Float32Array(N),f:new Float32Array(N)});
+  const E=[mk(),mk()],shape=new Float32Array(N),o={p:0};
+  let on=false,acc=0,clock=0,y=null,vy=0,W=0,H=0,P=0;
+  const size=()=>{W=innerWidth;H=innerHeight;P=Math.round(H*.3)};
+  /* the curtain's leading edge, in px from the bottom of the screen going up (drawn mirrored, so it falls) */
+  const sAt=p=>p<=1?(H+40)+(-P-H-40)*p:-P+(-H-P-40)*(p-1);
+  const reshape=()=>{const ph=Math.random()*6.28,l=(Math.random()<.5?-1:1)*(.25+Math.random()*.2);for(let i=0;i<N;i++){const u=i/(N-1);shape[i]=Math.sin(Math.PI*u)+l*Math.sin(2*Math.PI*u+ph)}};
+  const relax=e=>{const{x,v,f}=e;for(let i=0;i<N;i++){const a=x[i>0?i-1:0],b=x[i<N-1?i+1:N-1];v[i]+=(f[i]-K*x[i]+C*(a+b-2*x[i])-D*v[i])*DT}for(let i=0;i<N;i++)x[i]+=v[i]*DT};
+  const step=()=>{const s=sAt(o.p);if(y===null)y=s;const v=(s-y)/DT,a=(v-vy)/DT;y=s;vy=v;
+    const push=-(1.05*v+.045*a)/(H/800)*AMT;
+    for(let k=0;k<2;k++){const e=E[k];for(let i=0;i<N;i++)e.f[i]=push*shape[i]*(k?.85:1)+90*AMT*Math.sin(clock*2.1+i*.38+k*2)*Math.sin(clock*1.3+k)}
+    relax(E[0]);relax(E[1]);clock+=DT};
+  const draw=()=>{const lim=H*.3,X=i=>(i/(N-1))*(W+40)-20,c=v=>Math.max(-lim,Math.min(lim,v));
+    const T=[],B=[];for(let i=0;i<N;i++){T.push([X(i),H-(y+c(E[0].x[i]))]);const j=N-1-i;B.push([X(j),H-(y+H+2*P+c(E[1].x[j]))])}
+    const q=a=>{let d='';for(let j=1;j<a.length-1;j++)d+=`Q${a[j][0].toFixed(1)} ${a[j][1].toFixed(1)} ${((a[j][0]+a[j+1][0])/2).toFixed(1)} ${((a[j][1]+a[j+1][1])/2).toFixed(1)}`;const z=a[a.length-1];return d+`L${z[0].toFixed(1)} ${z[1].toFixed(1)}`};
+    pt.style.clipPath=`path('M${T[0][0]} ${T[0][1].toFixed(1)}${q(T)}L${B[0][0]} ${B[0][1].toFixed(1)}${q(B)}Z')`};
+  if(pt&&typeof gsap!=='undefined')gsap.ticker.add((t,dt)=>{if(!on)return;acc+=Math.min(50,dt)/1000;while(acc>=DT){step();acc-=DT}draw()});
+  return{o,
+    show(p){size();reshape();for(const e of E){e.x.fill(0);e.v.fill(0)}o.p=p;y=null;vy=0;acc=0;clock=0;on=true;step();draw();gsap.set(pt,{visibility:'visible'})},
+    hide(){on=false;o.p=0;gsap.set(pt,{visibility:'hidden'});pt.style.clipPath=''}};
+})();
 const curtain=(label,mid)=>{if(!HAS||RM){mid();return}if(busy)return;busy=true;
   ptl.innerHTML=[...label].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
-  gsap.set(pt,{visibility:'visible',yPercent:100});
-  gsap.timeline({onComplete:()=>{busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}})
-    .fromTo(pt,{yPercent:100},{yPercent:0,duration:.6,ease:'power4.inOut'})
-    .from('#ptl span',{yPercent:110,duration:.5,stagger:.025,ease:'power3.out'},'-=.2')
+  lq.show(0);
+  gsap.timeline({onComplete:()=>{busy=false;lq.hide()}})
+    .to(lq.o,{p:1,duration:.6,ease:'power4.inOut'})
+    .from('#ptl span',{yPercent:-110,duration:.5,stagger:.025,ease:'power3.out'},'-=.2')
     .add(()=>{mid();if(HAS)ScrollTrigger.update()})
-    .to('#ptl span',{yPercent:-110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.25')
-    .to(pt,{yPercent:-100,duration:.7,ease:'power4.inOut'},'-=.2')};
+    .to('#ptl span',{yPercent:110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.25')
+    .to(lq.o,{p:2,duration:.7,ease:'power4.inOut'},'-=.2')
+    .to({},{duration:.5})};
 window.__smCurtain=curtain;
 const jump=t=>{if(!t)return;const y=t.getBoundingClientRect().top+scrollY-80;if(lenis)lenis.scrollTo(Math.max(0,y),{immediate:true,force:true});else scrollTo(0,Math.max(0,y))};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href'));const lab=a.classList.contains('logo')||a.getAttribute('href')==='#hero'?'SEVENMEN':(a.querySelector('.bt')||a).textContent.trim();
@@ -517,24 +544,26 @@ const ptLink=e=>{
 const ptCover=(label,then)=>{if(busy)return;busy=true;
   try{sessionStorage.setItem('sm-pt',label);sessionStorage.setItem('sm-intro','1')}catch(_){}
   ptl.innerHTML=[...label].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
-  gsap.set(pt,{visibility:'visible',yPercent:100});
+  lq.show(0);
   gsap.timeline({onComplete:then})
-    .fromTo(pt,{yPercent:100},{yPercent:0,duration:.55,ease:'power4.inOut'})
-    .from('#ptl span',{yPercent:110,duration:.45,stagger:.02,ease:'power3.out'},'-=.2')};
+    .to(lq.o,{p:1,duration:.55,ease:'power4.inOut'})
+    .from('#ptl span',{yPercent:-110,duration:.45,stagger:.02,ease:'power3.out'},'-=.2')
+    .to({},{duration:.15})};
 if(PT_OK){
   let inLabel=null;try{inLabel=sessionStorage.getItem('sm-pt');sessionStorage.removeItem('sm-pt')}catch(_){}
   if(inLabel!==null&&document.documentElement.classList.contains('ptin')){busy=true;
     ptl.innerHTML=[...inLabel].map(c=>`<span>${c===' '?'&nbsp;':esc(c)}</span>`).join('');
-    gsap.set(pt,{visibility:'visible',yPercent:0});document.documentElement.classList.remove('ptin');
-    const lift=()=>gsap.timeline({onComplete:()=>{busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}})
-      .to('#ptl span',{yPercent:-110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.15')
-      .to(pt,{yPercent:-100,duration:.7,ease:'power4.inOut'},'-=.2');
+    lq.show(1);document.documentElement.classList.remove('ptin');
+    const lift=()=>gsap.timeline({onComplete:()=>{busy=false;lq.hide()}})
+      .to('#ptl span',{yPercent:110,duration:.4,stagger:.02,ease:'power3.inOut'},'+=.15')
+      .to(lq.o,{p:2,duration:.7,ease:'power4.inOut'},'-=.2')
+      .to({},{duration:.5});
     Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,400))]).then(lift)}
   /* coming back with the browser's back button from a page kept in memory: no curtain left on screen */
-  addEventListener('pageshow',e=>{if(e.persisted){busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100});try{sessionStorage.removeItem('sm-pt')}catch(_){}}});
+  addEventListener('pageshow',e=>{if(e.persisted){busy=false;lq.hide();try{sessionStorage.removeItem('sm-pt')}catch(_){}}});
 }
 document.documentElement.classList.remove('ptin');
-window.__smPT={ok:PT_OK,link:ptLink,cover:ptCover,hide:()=>{if(PT_OK){busy=false;gsap.set(pt,{visibility:'hidden',yPercent:100})}}};
+window.__smPT={ok:PT_OK,link:ptLink,cover:ptCover,hide:()=>{if(PT_OK){busy=false;lq.hide()}}};
 }
 
 /* ---------- music between pages ---------- */
